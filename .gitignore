@@ -1,0 +1,5 @@
+# Platform Files
+.DS_Store
+
+# Ignoring Inputs
+**/data/
