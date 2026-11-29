@@ -1,6 +1,6 @@
 # Advent of Code 2026
 
-Here are my attempts at solving Advent of Code 2026 in the Sabre programming language.
+Here are my attempts at solving [Advent of Code 2026](https://adventofcode.com/2026) in the Sabre programming language.
 
 - [Day 01](./01)
 - [Day 02](./02)
