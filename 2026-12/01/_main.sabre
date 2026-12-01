@@ -1,1 +1,96 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 1: Dusty Shed ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/1
+///
+
+import "sabre:fs" as FS;
+
+// - HELPER METHODS - //
+
+//! @brief Reads the input as an array of identifiers.
+//! @param fp                   Input file-path.
+let read_input = fn (fp: String): List[Number] {
+    mut index = -1; // index record
+    let buffer = FS.read_file(fp);
+
+    // read the input list of numbers available
+    return buffer.fold([], fn (acc: List, byte: Number): List {
+        // update the current index value now
+        index += 1;
+
+        // get the current digit to be added
+        let digit = byte - 48;
+
+        // check what we should do with the current index
+        match (index % 4) {
+            0: acc.push_back(digit),
+            1: acc.set(-1, (acc.back() * 10) + digit),
+            2: acc.set(-1, (acc.back() * 10) + digit),
+        }
+
+        // and return the resulting accumulator now
+        return acc;
+    });
+};
+
+//! @brief Reads both the minimum and maximum solutions required.
+//! @brief identifiers                  Identifiers to count.
+let read_solution = fn (identifiers: List[Number]): List[Number] {
+    // prepare an initial set of zero counts (0 to 1000)
+    let oob = identifiers.size();
+    let counts = List.filled(1000, 0);
+
+    // prepare the minimums and maximums we want to capture
+    let maximums = [[0, -1], [0, -1], [0, -1]];
+    let minimums = [[0, oob], [0, oob], [0, oob]];
+
+    // iterate over each of the list values now
+    for (nn in identifiers) counts.set(nn, counts.get(nn) + 1);
+
+    // we now have our set of counts, so let's find the bounds
+    for (count, ii in counts) {
+        // we need to skip any empty counts (never seen)
+        if (count == 0) continue;
+
+        // record any incoming minimum counts
+        if (count < minimums.get(0).get(1)) {
+            minimums.set(2, minimums.get(1));
+            minimums.set(1, minimums.get(0));
+            minimums.set(0, [ii, count]);
+        } else if (count < minimums.get(1).get(1)) {
+            minimums.set(2, minimums.get(1));
+            minimums.set(1, [ii, count]);
+        } else if (count < minimums.get(2).get(1)) {
+            minimums.set(2, [ii, count]);
+        }
+
+        // record any incoming maximum counts
+        if (count > maximums.get(0).get(1)) {
+            maximums.set(2, maximums.get(1));
+            maximums.set(1, maximums.get(0));
+            maximums.set(0, [ii, count]);
+        } else if (count > maximums.get(1).get(1)) {
+            maximums.set(2, maximums.get(1));
+            maximums.set(1, [ii, count]);
+        } else if (count > maximums.get(2).get(1)) {
+            maximums.set(2, [ii, count]);
+        }
+    }
+
+    // helper method for folding frequency checks
+    let fold = fn (pairs: List[List[Number]]): Number {
+        return pairs.fold(1, fn (acc: Number, pair: List[Number]): Number => acc * pair.get(0));
+    };
+
+    // convert our maximums pairs back into identifiers
+    return [fold(maximums), fold(minimums)];
+};
+
+// - SOLUTION ONE - //
+
+let identifiers = read_input("data/input");
+let solutions = read_solution(identifiers);
+
+Debug.println("Solution A: {0}".fmt(solutions.get(0)));
+Debug.println("Solution B: {0}".fmt(solutions.get(1)));
