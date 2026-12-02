@@ -103,9 +103,7 @@ $ hyperfine sabre run
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run
 
 > Peak RAM: 10428 KB
-```
 
-```shell
 # CPU(s):   8
 # Freq:     2.30 GHz
 # Memory:   16 GB
