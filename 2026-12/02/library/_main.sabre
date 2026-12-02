@@ -7,28 +7,89 @@
 // Sabre Modules
 import "sabre:fs" as FS;
 
+// - PROPERTIES - //
+
 // - HELPER METHODS  //
 
-//! @brief Determines the maximum length a program will travel for some arbitrary waypoints.
+//! @brief Determines the maximum length a program will travel.
 //! @param program                      Robot program.
-//! @param waypoints                    Waypoints input.
-export let travel = fn (mut program: String, waypoints: String): Number {
-    // do some basic sanity checks for our string lengths
-    if (program.empty() || waypoints.empty()) return 0;
+export let travel = fn (mut program: String): Number {
+    // stop early for empty inputs or if we start with a "red" waypoint
+    if (program.empty()) return 0;
+
+    // prepare the waypoints text to be used
+    let waypoints = "roygbv";
+
+    // prepare a counter for total result
+    mut count = -1;
+
+    // we need to get our index based on a module
+    let modulo = waypoints.size();
+
+    // move one count if we start with a "red" waypoint
+    if (program.at(0) == "r") count += 1;
 
     // iterate over the waypoints whilst we have them
-    for (ch, ii in waypoints.slice(1)) {
-        // check if our program is empty yet
-        if (program.empty()) return ii;
+    loop (program.size()) {
+        // prepare the current waypoint to count
+        let waypoint = waypoints.at((count += 1) % modulo);
 
-        // check if our current character matches
-        if (ch == program.at(0)) program = program.slice(1);
+        // remove the leading program character now
+        if (waypoint == program.at(0)) program = program.slice(1);
     }
 
-    // exceeded the maximum range of the waypoints
-    return program.empty() ? waypoints.size() : -1;
+    // and finally return the resulting count
+    return count;
+};
+
+//! @brief Sorts the a program to be optimized for the furthest program possible. Any
+//! input will consist of `roygbv` characters. Theoretically the furthest program would
+//! be some sorted arrangement of these that is in the order `rrooyyggbbvv`. Additionally,
+//! this program then has a special property that our "jumps" will be consistent between
+//! the same characters and between characters. So instead of running the above "travel"
+//! routine we can instead multiple each of the characters by a magic number, then add
+//! the transition magic numbers.
+//! @param program                      Robot program.
+export let arrange = fn (program: String): Number {
+    // prepare an optimal ordering of waypoints
+    let waypoints = ["r", "v", "b", "g", "y", "o"];
+
+    // prepare the counts that we will use for our characters
+    let counts = List.filled(waypoints.size(), 0);
+
+    // iterate over each character in our list now
+    for (ch in program) {
+        let index = waypoints.first_index_of(ch);
+        counts.set(index, counts.get(index) + 1);
+    }
+
+    // prepare an initial maximum count available
+    let maximum = program.size() * 6;
+
+    // prepare a rolling penalty based on ordering
+    mut penalty = 0;
+    mut pp = counts.get(0);
+
+    // iterate over our waypoints now to determine a penalty
+    for (cc in counts.slice(1)) {
+        if (pp && cc) penalty += 1;
+        else if (cc) penalty += 2;
+        pp = cc; // bump previous
+    }
+
+    // subtract penalty from maximum possible counts
+    return maximum - penalty;
 };
 
 // - SOLUTIONS - //
 
-// let waypoints = FS.read_text("data/small");
+// read the input program to be used
+let program = FS.read_text("data/input");
+
+// determine the distance and furthest possible
+let distance = travel(program);
+let furthest = arrange(program);
+
+// print the final solutions we obtained
+Debug.println("Solution 1: {0}".fmt(distance));
+Debug.println("Solution 2: {0}".fmt(furthest));

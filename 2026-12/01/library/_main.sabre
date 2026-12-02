@@ -93,5 +93,5 @@ let read_solution = fn (identifiers: List[Number]): List[Number] {
 let identifiers = read_input("data/input");
 let solutions = read_solution(identifiers);
 
-Debug.println("Solution A: {0}".fmt(solutions.get(0)));
-Debug.println("Solution B: {0}".fmt(solutions.get(1)));
+Debug.println("Solution 1: {0}".fmt(solutions.get(0)));
+Debug.println("Solution 2: {0}".fmt(solutions.get(1)));
