@@ -1,0 +1,35 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+import "sabre:test" as Test;
+import "sabre:assert" as Assert;
+
+// Crate Modules
+import ".." as main;
+
+// - TEST MOCKS - //
+
+namespace Mock {
+    //! The small input available.
+    export let small = FS.read_text("data/small");
+
+    //! Available cases to be tested.
+    export let cases: List[List] = [
+        ["", "invalid", 0],
+        ["invalid", "", 0],
+        ["x", small, -1],
+        ["obbvb", small, 16],
+        ["roygbv", small, 11],
+        ["vbgyor", small, 30],
+        ["vvvvvv", small, 36],
+    ];
+};
+
+// - TEST CASES - //
+
+Test.case("travel('', 'x')", fn => Assert.equals(main.travel("", "x"), 0));
+Test.case("travel('x', '')", fn => Assert.equals(main.travel("x", ""), 0));
+Test.case("travel('x', small)", fn => Assert.equals(main.travel("x", Mock.small), -1));
+Test.case("travel('obbvb', small)", fn => Assert.equals(main.travel("obbvb", Mock.small), 16));
+Test.case("travel('roygbv', small)", fn => Assert.equals(main.travel("roygbv", Mock.small), 11));
+Test.case("travel('vbgyor', small)", fn => Assert.equals(main.travel("vbgyor", Mock.small), 30));
+Test.case("travel('vvvvvv', small)", fn => Assert.equals(main.travel("vvvvvv", Mock.small), 35));

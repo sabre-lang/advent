@@ -4,6 +4,7 @@
 /// @link https://adventofcode.com/2026/day/1
 ///
 
+// Sabre Modules
 import "sabre:fs" as FS;
 
 // - HELPER METHODS - //
@@ -87,7 +88,7 @@ let read_solution = fn (identifiers: List[Number]): List[Number] {
     return [fold(maximums), fold(minimums)];
 };
 
-// - SOLUTION ONE - //
+// - SOLUTIONS - //
 
 let identifiers = read_input("data/input");
 let solutions = read_solution(identifiers);

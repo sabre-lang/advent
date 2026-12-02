@@ -1,0 +1,34 @@
+///
+/// @title --- Day 2: Fulminating Farmland ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/2
+///
+
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// - HELPER METHODS  //
+
+//! @brief Determines the maximum length a program will travel for some arbitrary waypoints.
+//! @param program                      Robot program.
+//! @param waypoints                    Waypoints input.
+export let travel = fn (mut program: String, waypoints: String): Number {
+    // do some basic sanity checks for our string lengths
+    if (program.empty() && waypoints.empty()) return 0;
+
+    // iterate over the waypoints whilst we have them
+    for (ch, ii in waypoints.slice(1)) {
+        // check if our program is empty yet
+        if (program.empty()) return ii;
+
+        // check if our current character matches
+        if (ch == program.at(0)) program = program.slice(1);
+    }
+
+    // exceeded the maximum range of the waypoints
+    return program.empty() ? waypoints.size() : -1;
+};
+
+// - SOLUTIONS - //
+
+// let waypoints = FS.read_text("data/small");
