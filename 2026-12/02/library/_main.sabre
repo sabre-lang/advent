@@ -14,7 +14,7 @@ import "sabre:fs" as FS;
 //! @param waypoints                    Waypoints input.
 export let travel = fn (mut program: String, waypoints: String): Number {
     // do some basic sanity checks for our string lengths
-    if (program.empty() && waypoints.empty()) return 0;
+    if (program.empty() || waypoints.empty()) return 0;
 
     // iterate over the waypoints whilst we have them
     for (ch, ii in waypoints.slice(1)) {
