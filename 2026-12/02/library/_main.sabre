@@ -7,8 +7,6 @@
 // Sabre Modules
 import "sabre:fs" as FS;
 
-// - PROPERTIES - //
-
 // - HELPER METHODS  //
 
 //! @brief Determines the maximum length a program will travel.
@@ -54,28 +52,17 @@ export let arrange = fn (program: String): Number {
     // prepare an optimal ordering of waypoints
     let waypoints = ["r", "v", "b", "g", "y", "o"];
 
-    // prepare the counts that we will use for our characters
-    let counts = List.filled(waypoints.size(), 0);
+    // prepare an array of whether we saw a waypoint
+    let seen = List.filled(waypoints.size(), False);
 
     // iterate over each character in our list now
-    for (ch in program) {
-        let index = waypoints.first_index_of(ch);
-        counts.set(index, counts.get(index) + 1);
-    }
+    for (ch in program) seen.set(waypoints.first_index_of(ch), True);
 
     // prepare an initial maximum count available
     let maximum = program.size() * 6;
 
-    // prepare a rolling penalty based on ordering
-    mut penalty = 0;
-    mut pp = counts.get(0);
-
-    // iterate over our waypoints now to determine a penalty
-    for (cc in counts.slice(1)) {
-        if (pp && cc) penalty += 1;
-        else if (cc) penalty += 2;
-        pp = cc; // bump previous
-    }
+    // our penalty is the index of the last non-zero count
+    let penalty = seen.last_index_of(True);
 
     // subtract penalty from maximum possible counts
     return maximum - penalty;
