@@ -82,6 +82,50 @@ for (count, ii in counts) {
 
 From here I could simply use the `List.fold` utility again to multiply each of the desired extremities together for each of the solutions.
 
+## Runtime Statistics
+
+Here are the statistics I was able to gather from running this solution on my desktop and laptop:
+
+```shell
+# CPU(s):   16
+# Freq:     4.85 GHz
+# Memory:   32GB
+# Type:     Desktop
+# System:   Linux (Ubuntu 26.04.1)
+# Model:    AMD Ryzen 7 5800X 8-Core Processor
+
+$ hyperfine sabre run
+
+> Benchmark 1: sabre run
+>   Time (mean ± σ):       7.8 ms ±   0.5 ms    [User: 5.1 ms, System: 4.0 ms]
+>   Range (min … max):     7.2 ms …  12.9 ms    342 runs
+
+$ /usr/bin/time -f "Peak RAM: %M KB" sabre run
+
+> Peak RAM: 10428 KB
+```
+
+```shell
+# CPU(s):   8
+# Freq:     2.30 GHz
+# Memory:   16 GB
+# Type:     Laptop
+# System:   MacOS (Tahoe 26.6.2)
+# Model:    Intel(R) Core(TM) i9-9880H CPU
+
+$ hyperfine sabre run
+
+> Benchmark 1: sabre run
+>   Time (mean ± σ):      23.9 ms ±   3.3 ms    [User: 16.4 ms, System: 7.4 ms]
+>   Range (min … max):    19.4 ms …  51.3 ms    101 runs
+
+$ /usr/bin/time -l sabre run 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
+
+> Peak RAM: 2344 KB
+```
+
+> Note: Typical usage is around 10ms startup on my laptop, and around 1.6ms startup for my desktop.
+
 ## Looking Ahead
 
 Although I was able to get a solution today without modifying Sabre, I realized that I am missing a few tools that will greatly help me with future solutions. To simplify this process, I will be publishing a `v0.5.0-canary` rolling release of Sabre during this challenge. Additionally, I plan to introduce a `engine` manifest field to restrict usage of incompatible versions of Sabre with a project. This will also make clear that in future some of these solutions may become outdated to certain versions ongoing of Sabre.
