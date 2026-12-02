@@ -103,7 +103,11 @@ $ hyperfine sabre run
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run
 
 > Peak RAM: 10428 KB
+```
 
+> Note: Typical usage is around 1.6ms startup on my desktop above.
+
+```shell
 # CPU(s):   8
 # Freq:     2.30 GHz
 # Memory:   16 GB
@@ -122,7 +126,7 @@ $ /usr/bin/time -l sabre run 2>&1 | awk '/peak memory footprint/ {printf "Peak R
 > Peak RAM: 2344 KB
 ```
 
-> Note: Typical usage is around 10ms startup on my laptop, and around 1.6ms startup for my desktop.
+> Note: Typical usage is around 10ms startup on my laptop above.
 
 ## Looking Ahead
 
