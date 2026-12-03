@@ -167,8 +167,8 @@ Here are the statistics I was able to gather from running this solution on my de
 $ hyperfine "sabre run --cwd 2026-12/02"
 
 > Benchmark 1: sabre run --cwd 2026-12/02
->  Time (mean ± σ):       6.5 ms ±   0.3 ms    [User: 3.3 ms, System: 4.4 ms]
->  Range (min … max):     6.0 ms …  10.3 ms    412 runs
+>   Time (mean ± σ):       6.5 ms ±   0.3 ms    [User: 3.3 ms, System: 4.4 ms]
+>   Range (min … max):     6.0 ms …  10.3 ms    412 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/02
 
@@ -187,11 +187,13 @@ $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/02
 
 $ hyperfine "sabre run --cwd 2026-12/02"
 
->
+> Benchmark 1: sabre run --cwd 2026-12/02
+>   Time (mean ± σ):      21.5 ms ±   0.3 ms    [User: 13.8 ms, System: 8.2 ms]
+>   Range (min … max):    20.8 ms …  22.1 ms    110 runs
 
 $ /usr/bin/time -l sabre run --cwd 2026-12/02 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
 
-> Peak RAM: X KB
+> Peak RAM: 2736 KB
 ```
 
 ## Looking Ahead
