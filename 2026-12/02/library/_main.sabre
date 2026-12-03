@@ -7,66 +7,8 @@
 // Sabre Modules
 import "sabre:fs" as FS;
 
-// - HELPER METHODS  //
-
-//! @brief Determines the maximum length a program will travel.
-//! @param program                      Robot program.
-export let travel = fn (mut program: String): Number {
-    // stop early for empty inputs or if we start with a "red" waypoint
-    if (program.empty()) return 0;
-
-    // prepare the waypoints text to be used
-    let waypoints = "roygbv";
-
-    // prepare a counter for total result
-    mut count = -1;
-
-    // we need to get our index based on a module
-    let modulo = waypoints.size();
-
-    // move one count if we start with a "red" waypoint
-    if (program.at(0) == "r") count += 1;
-
-    // iterate over the waypoints whilst we have them
-    loop (program.size()) {
-        // prepare the current waypoint to count
-        let waypoint = waypoints.at((count += 1) % modulo);
-
-        // remove the leading program character now
-        if (waypoint == program.at(0)) program = program.slice(1);
-    }
-
-    // and finally return the resulting count
-    return count;
-};
-
-//! @brief Sorts the a program to be optimized for the furthest program possible. Any
-//! input will consist of `roygbv` characters. Theoretically the furthest program would
-//! be some sorted arrangement of these that is in the order `rrooyyggbbvv`. Additionally,
-//! this program then has a special property that our "jumps" will be consistent between
-//! the same characters and between characters. So instead of running the above "travel"
-//! routine we can instead multiple each of the characters by a magic number, then add
-//! the transition magic numbers.
-//! @param program                      Robot program.
-export let arrange = fn (program: String): Number {
-    // prepare an optimal ordering of waypoints
-    let waypoints = ["r", "v", "b", "g", "y", "o"];
-
-    // prepare an array of whether we saw a waypoint
-    let seen = List.filled(waypoints.size(), False);
-
-    // iterate over each character in our list now
-    for (ch in program) seen.set(waypoints.first_index_of(ch), True);
-
-    // prepare an initial maximum count available
-    let maximum = program.size() * 6;
-
-    // our penalty is the index of the last non-zero count
-    let penalty = seen.last_index_of(True);
-
-    // subtract penalty from maximum possible counts
-    return maximum - penalty;
-};
+// Crate Modules
+import "utils.sabre" as Utils;
 
 // - SOLUTIONS - //
 
@@ -74,8 +16,8 @@ export let arrange = fn (program: String): Number {
 let program = FS.read_text("data/input");
 
 // determine the distance and furthest possible
-let distance = travel(program);
-let furthest = arrange(program);
+let distance = Utils.travel(program);
+let furthest = Utils.arrange(program);
 
 // print the final solutions we obtained
 Debug.println("Solution 1: {0}".fmt(distance));

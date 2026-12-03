@@ -4,7 +4,7 @@ import "sabre:test" as Test;
 import "sabre:assert" as Assert;
 
 // Crate Modules
-import ".." as main;
+import "../library/utils.sabre" as main;
 
 // - TEST CASES - //
 
@@ -14,6 +14,7 @@ Test.case("travel('roygbv')", fn => Assert.equals(main.travel("roygbv"), 11));
 Test.case("travel('vbgyor')", fn => Assert.equals(main.travel("vbgyor"), 30));
 Test.case("travel('vvvvvv')", fn => Assert.equals(main.travel("vvvvvv"), 35));
 
+Test.case("arrange('rybryb')", fn => Assert.equals(main.arrange("rybryb"), 32));
 Test.case("arrange('vrvbvg')", fn => Assert.equals(main.arrange("vrvbvg"), 33));
 Test.case("arrange('groovyyoyo')", fn => Assert.equals(main.arrange("groovyyoyo"), 55));
 Test.case("arrange('roygbvroygbvroygbv')", fn => Assert.equals(main.arrange("roygbvroygbvroygbv"), 103));

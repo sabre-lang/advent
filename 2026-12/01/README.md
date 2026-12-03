@@ -94,18 +94,18 @@ Here are the statistics I was able to gather from running this solution on my de
 # System:   Linux (Ubuntu 26.04.1)
 # Model:    AMD Ryzen 7 5800X 8-Core Processor
 
-$ hyperfine sabre run
+$ hyperfine "sabre run --cwd 2026-12/01"
 
 > Benchmark 1: sabre run
 >   Time (mean ± σ):       7.8 ms ±   0.5 ms    [User: 5.1 ms, System: 4.0 ms]
 >   Range (min … max):     7.2 ms …  12.9 ms    342 runs
 
-$ /usr/bin/time -f "Peak RAM: %M KB" sabre run
+$ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/01
 
 > Peak RAM: 10428 KB
 ```
 
-> Note: Typical usage is around 1.6ms startup on my desktop above.
+> **Note:** Typical usage is around 1.6ms startup on my desktop above.
 
 ```shell
 # CPU(s):   8
@@ -115,18 +115,18 @@ $ /usr/bin/time -f "Peak RAM: %M KB" sabre run
 # System:   MacOS (Tahoe 26.6.2)
 # Model:    Intel(R) Core(TM) i9-9880H CPU
 
-$ hyperfine sabre run
+$ hyperfine "sabre run --cwd 2026-12/01"
 
 > Benchmark 1: sabre run
 >   Time (mean ± σ):      23.9 ms ±   3.3 ms    [User: 16.4 ms, System: 7.4 ms]
 >   Range (min … max):    19.4 ms …  51.3 ms    101 runs
 
-$ /usr/bin/time -l sabre run 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
+$ /usr/bin/time -l sabre run --cwd 2026-12/01 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
 
 > Peak RAM: 2344 KB
 ```
 
-> Note: Typical usage is around 10ms startup on my laptop above.
+> **Note:** Typical usage is around 10ms startup on my laptop above.
 
 ## Looking Ahead
 
