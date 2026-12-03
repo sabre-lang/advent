@@ -2,7 +2,7 @@
 
 Today's challenge involves a robot that moves along a series of ordered waypoints based on a given input program. The challenge started off simply with an example program `obbvb` input:
 
-```text
+```shell
 roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv
 ^ initial robot position
 
