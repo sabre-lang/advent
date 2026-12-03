@@ -1,5 +1,5 @@
 {
-    "main": "_main.sabre",
+    "main": "library/_main.sabre",
     "name": "@sabre/aoc-2026-12-08",
     "describe": "AoC in Sabre 2026-12-08"
 }

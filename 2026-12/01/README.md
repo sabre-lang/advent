@@ -84,7 +84,7 @@ From here I could simply use the `List.fold` utility again to multiply each of t
 
 ## Runtime Statistics
 
-Here are the statistics I was able to gather from running this solution on my desktop and laptop:
+Here are the statistics for my desktop and laptop to run both solutions sequentially:
 
 ```shell
 # CPU(s):   16
