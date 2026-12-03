@@ -1,0 +1,27 @@
+// Sabre Modules
+import "sabre:test" as Test;
+import "sabre:assert" as Assert;
+
+// Crate Modules
+import "../library/utils.sabre" as main;
+
+// - TEST CASES - //
+
+Test.case("squares('01-01')", fn => Assert.equals(main.squares("data/01-01.txt", False), 1));
+Test.case("squares('01-02')", fn => Assert.equals(main.squares("data/01-02.txt", False), 1));
+Test.case("squares('01-03')", fn => Assert.equals(main.squares("data/01-03.txt", False), 1));
+Test.case("squares('01-04')", fn => Assert.equals(main.squares("data/01-04.txt", False), 1));
+Test.case("squares('01-05')", fn => Assert.equals(main.squares("data/01-05.txt", True), 1));
+Test.case("squares('01-06')", fn => Assert.equals(main.squares("data/01-06.txt", True), 1));
+Test.case("squares('01-07')", fn => Assert.equals(main.squares("data/01-07.txt", True), 1));
+
+Test.case("squares('02-01')", fn => Assert.equals(main.squares("data/02-01.txt", False), 2));
+Test.case("squares('02-02')", fn => Assert.equals(main.squares("data/02-02.txt", False), 2));
+Test.case("squares('02-03')", fn => Assert.equals(main.squares("data/02-03.txt", False), 2));
+Test.case("squares('02-04')", fn => Assert.equals(main.squares("data/02-04.txt", False), 2));
+
+Test.case("squares('05-01')", fn => Assert.equals(main.squares("data/05-01.txt", False), 5));
+Test.case("squares('05-02')", fn => Assert.equals(main.squares("data/05-02.txt", True), 5));
+
+Test.case("squares('30-01')", fn => Assert.equals(main.squares("data/30-01.txt", False), 30));
+Test.case("squares('196-01')", fn => Assert.equals(main.squares("data/196-01.txt", True), 196));

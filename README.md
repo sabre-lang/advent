@@ -4,9 +4,19 @@ This repository holds my attempts to various Advent of Code puzzles in the [Sabr
 
 - [AoC 2026](./2026-12/README.md)
 
-## Installing Sabre
+> **Note:** Examples within the `YEAR-MONTH/DAY/data` directory are provided by Advent of Code. My exact input is currently ignored via a `.gitignore` entry.
 
-Todo...
+## Getting Started
+
+Sabre supports Windows (x64), Darwin (x64, Apple Silicon) and Linux (x64, arm64) and can be installed with the following scripts:
+
+```shell
+# With the installation script (recommended)
+curl -fsSL https://sabre.rroessler.io/install.sh | bash
+
+# Installation script for Windows users (recommended)
+powershell -c "irm https://sabre.roessler.io/install.ps1 | iex"
+```
 
 ## Executing Solutions
 

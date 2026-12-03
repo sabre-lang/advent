@@ -1,0 +1,18 @@
+///
+/// @title --- Day 3: Foggy Forest ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/3
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// determine the solutions that we require
+let squares = Utils.squares("data/input.txt", False);
+let diagonals = Utils.squares("data/input.txt", True);
+
+// print the final solutions we obtained
+Debug.println("Solution 1: {0}".fmt(squares));
+Debug.println("Solution 2: {0}".fmt(diagonals));

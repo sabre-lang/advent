@@ -13,7 +13,7 @@ import "utils.sabre" as Utils;
 // - SOLUTIONS - //
 
 // read the input program to be used
-let program = FS.read_text("data/input");
+let program = FS.read_text("data/input.txt");
 
 // determine the distance and furthest possible
 let distance = Utils.travel(program);

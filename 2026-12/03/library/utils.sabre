@@ -1,0 +1,82 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+class Tree(a_r: Number, a_c: Number) {
+    //! Associated row of tree.
+    public let rr: Number = a_r;
+
+    //! Associated column of tree.
+    public let cc: Number = a_c;
+};
+
+//! Finds the total cubic squares for an input mapping file.
+//! @brief input                    Input mapping.
+//! @brief diagonal                 Diagonal flag.
+export let squares = fn (input: String, diagonal: Boolean): Number {
+    // read the buffer and size of tree map
+    mut buffer = FS.read_file(input);
+    let rank = buffer.first_index_of(0x0A);
+
+    // compute a suitable hash-set of trees
+    let trees: List[Tree] = List.empty();
+    let mapping = List.filled[List[Boolean]](rank, []);
+    for (_, ii in mapping) mapping.set(ii, List.filled(rank, False));
+
+    // convert our buffer into a set of coordinates
+    for (rr in Iterator.range(rank)) {
+        // get the current line to check
+        let line = buffer.slice(0, rank);
+
+        // iterate over the line now
+        for (bb, cc in line) {
+            // ignore if not a valid tree
+            if (bb != 35) continue;
+
+            // update our cache of trees and hashes
+            mapping.get(rr).set(cc, True);
+            trees.push_back(Tree(rr, cc));
+        }
+
+        // remove the current buffer now
+        buffer = buffer.slice(rank + 1);
+    }
+
+    // prepare a final count to be used
+    mut count = 0;
+
+    // compare every unique pair of trees
+    for (ii in Iterator.range(trees.size())) {
+        // get the initial tree value
+        let p1 = trees.get(ii);
+
+        // iterate over other unique values
+        for (jj in Iterator.range(ii + 1, trees.size())) {
+            // get secondary tree value and distances
+            let p2 = trees.get(jj);
+            let dr = p2.rr - p1.rr;
+            let dc = p2.cc - p1.cc;
+
+            // avoid duplicates, only consider lower-right (but not straight down)
+            if (dr < 0 || dc <= 0) continue;
+
+            // grid-aligned squares must have this side extend straight
+            if (!diagonal && dr != 0) continue;
+
+            // determine the remaining points needed
+            let r3 = p1.rr + dc;
+            let c3 = p1.cc - dr;
+            let r4 = p2.rr + dc;
+            let c4 = p2.cc - dr;
+
+            // ignore if either exceeds maximum bounds
+            if (r3 < 0 || r3 >= rank || c3 < 0 || c3 >= rank) continue;
+            if (r4 < 0 || r4 >= rank || c4 < 0 || c4 >= rank) continue;
+
+            // check if these exist in our found trees
+            if (mapping.get(r3).get(c3) && mapping.get(r4).get(c4)) count += 1;
+        }
+    }
+
+    // return the resulting count now
+    return count;
+};

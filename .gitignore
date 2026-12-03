@@ -2,4 +2,4 @@
 .DS_Store
 
 # Ignoring Inputs
-**/data/
+**/data/input.txt

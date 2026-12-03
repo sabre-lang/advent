@@ -1,4 +1,4 @@
-# 2026-12-01: Dusty Shed
+# 2026-12-03: Foggy Forest
 
 Today's challenge started with determing the three most common identifiers in a given list, then multiplying them together. The second part of the solution then swapped the selection of identifiers with the three least common ones.
 
@@ -8,10 +8,10 @@ The first part of my solution involed parsing an input file of line-delimited 3-
 
 ```sabre
 //! @brief Reads the input as an array of identifiers.
-//! @param fp                   Input file-path.
-let read_input = fn (fp: String): List[Number] {
+//! @param input                Input file-path.
+let read_input = fn (input: String): List[Number] {
     mut index = -1; // index record
-    let buffer = FS.read_file(fp);
+    let buffer = FS.read_file(input);
 
     // read the input list of numbers available
     return buffer.fold([], fn (acc: List, byte: Number): List {
@@ -96,7 +96,7 @@ Here are the statistics I was able to gather from running this solution on my de
 
 $ hyperfine "sabre run --cwd 2026-12/01"
 
-> Benchmark 1: sabre run
+> Benchmark 1: sabre run --cwd 2026-12/01
 >   Time (mean ± σ):       7.8 ms ±   0.5 ms    [User: 5.1 ms, System: 4.0 ms]
 >   Range (min … max):     7.2 ms …  12.9 ms    342 runs
 
@@ -117,7 +117,7 @@ $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/01
 
 $ hyperfine "sabre run --cwd 2026-12/01"
 
-> Benchmark 1: sabre run
+> Benchmark 1: sabre run --cwd 2026-12/01
 >   Time (mean ± σ):      23.9 ms ±   3.3 ms    [User: 16.4 ms, System: 7.4 ms]
 >   Range (min … max):    19.4 ms …  51.3 ms    101 runs
 

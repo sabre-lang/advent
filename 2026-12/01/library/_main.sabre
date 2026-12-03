@@ -11,9 +11,9 @@ import "sabre:fs" as FS;
 
 //! @brief Reads the input as an array of identifiers.
 //! @param fp                   Input file-path.
-let read_input = fn (fp: String): List[Number] {
+let read_input = fn (input: String): List[Number] {
     mut index = -1; // index record
-    let buffer = FS.read_file(fp);
+    let buffer = FS.read_file(input);
 
     // read the input list of numbers available
     return buffer.fold([], fn (acc: List, byte: Number): List {
@@ -90,7 +90,7 @@ let read_solution = fn (identifiers: List[Number]): List[Number] {
 
 // - SOLUTIONS - //
 
-let identifiers = read_input("data/input");
+let identifiers = read_input("data/input.txt");
 let solutions = read_solution(identifiers);
 
 Debug.println("Solution 1: {0}".fmt(solutions.get(0)));

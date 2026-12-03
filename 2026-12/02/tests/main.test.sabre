@@ -1,5 +1,4 @@
 // Sabre Modules
-import "sabre:fs" as FS;
 import "sabre:test" as Test;
 import "sabre:assert" as Assert;
 
