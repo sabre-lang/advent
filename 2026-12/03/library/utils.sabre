@@ -1,12 +1,33 @@
 // Sabre Modules
 import "sabre:fs" as FS;
 
-class Tree(a_r: Number, a_c: Number) {
+//! @brief Encoded Tree Representation.
+//! @brief a_r                      Row argument.
+//! @brief a_c                      Column argument.
+//! @brief rank                     Grid size rank.
+class Tree(a_r: Number, a_c: Number, rank: Number) {
     //! Associated row of tree.
     public let rr: Number = a_r;
 
     //! Associated column of tree.
     public let cc: Number = a_c;
+
+    //! A specialized key to improve lookups.
+    public let hh: Number = a_r * rank + a_c;
+};
+
+//! @brief Handles pretty-printing our representations.
+//! @param mapping                  Encoded trees mapping.
+//! @param rank                     Dimensional grid rank.
+export let prettify = fn (mapping: List[Boolean], rank: Number) {
+    // iterate over the values to be printed
+    for (state, ii in mapping) {
+        if (ii % rank == 0) Debug.println();
+        Debug.print(state ? "■" : "□");
+    }
+
+    // post-print the a final formatting line
+    Debug.println();
 };
 
 //! Finds the total cubic squares for an input mapping file.
@@ -19,8 +40,7 @@ export let squares = fn (input: String, diagonal: Boolean): Number {
 
     // compute a suitable hash-set of trees
     let trees: List[Tree] = List.empty();
-    let mapping = List.filled[List[Boolean]](rank, []);
-    for (_, ii in mapping) mapping.set(ii, List.filled(rank, False));
+    let mapping = List.filled(rank ** 2, False);
 
     // convert our buffer into a set of coordinates
     for (rr in Iterator.range(rank)) {
@@ -32,9 +52,12 @@ export let squares = fn (input: String, diagonal: Boolean): Number {
             // ignore if not a valid tree
             if (bb != 35) continue;
 
+            // construct a new tree instance
+            let tree = Tree(rr, cc, rank);
+
             // update our cache of trees and hashes
-            mapping.get(rr).set(cc, True);
-            trees.push_back(Tree(rr, cc));
+            trees.push_back(tree);
+            mapping.set(tree.hh, True);
         }
 
         // remove the current buffer now
@@ -45,24 +68,20 @@ export let squares = fn (input: String, diagonal: Boolean): Number {
     mut count = 0;
 
     // compare every unique pair of trees
-    for (ii in Iterator.range(trees.size())) {
-        // get the initial tree value
-        let p1 = trees.get(ii);
-
-        // iterate over other unique values
+    for (p1, ii in trees) {
         for (jj in Iterator.range(ii + 1, trees.size())) {
             // get secondary tree value and distances
             let p2 = trees.get(jj);
             let dr = p2.rr - p1.rr;
             let dc = p2.cc - p1.cc;
 
-            // avoid duplicates, only consider lower-right (but not straight down)
+            // avoid duplicates, only consider lower-right (but not directly down)
             if (dr < 0 || dc <= 0) continue;
 
             // grid-aligned squares must have this side extend straight
             if (!diagonal && dr != 0) continue;
 
-            // determine the remaining points needed
+            // predict the remaining points needed
             let r3 = p1.rr + dc;
             let c3 = p1.cc - dr;
             let r4 = p2.rr + dc;
@@ -72,8 +91,12 @@ export let squares = fn (input: String, diagonal: Boolean): Number {
             if (r3 < 0 || r3 >= rank || c3 < 0 || c3 >= rank) continue;
             if (r4 < 0 || r4 >= rank || c4 < 0 || c4 >= rank) continue;
 
+            // since valid positions, construct the hashes
+            let h3 = r3 * rank + c3;
+            let h4 = r4 * rank + c4;
+
             // check if these exist in our found trees
-            if (mapping.get(r3).get(c3) && mapping.get(r4).get(c4)) count += 1;
+            if (mapping.get(h3) && mapping.get(h4)) count += 1;
         }
     }
 
