@@ -1,4 +1,4 @@
-# 2026-12-03: Foggy Forest
+# 2026-12-01: Dusty Shed
 
 Today's challenge started with determing the three most common identifiers in a given list, then multiplying them together. The second part of the solution then swapped the selection of identifiers with the three least common ones.
 
