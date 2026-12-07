@@ -1,0 +1,16 @@
+// Sabre Modules
+import "sabre:test" as Test;
+import "sabre:assert" as Assert;
+
+// Crate Modules
+import "../library/utils.sabre" as main;
+
+// - TEST CASES - //
+
+Test.case("minify('')", fn => Assert.equals(main.minify(""), 0));
+Test.case("minify('?rv')", fn => Assert.equals(main.minify("?rv"), 2));
+Test.case("minify('???')", fn => Assert.equals(main.minify("???"), 1));
+Test.case("minify('o??v???y')", fn => Assert.equals(main.minify("o??v???y"), 5));
+Test.case("minify('??bg?v??')", fn => Assert.equals(main.minify("??bg?v??"), 4));
+Test.case("minify('??b?????')", fn => Assert.equals(main.minify("??b?????"), 1));
+Test.case("minify('rgbrgbrgbr')", fn => Assert.equals(main.minify("rgbrgbrgbr"), 3));

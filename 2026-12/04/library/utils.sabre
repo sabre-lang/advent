@@ -1,0 +1,44 @@
+// - HELPER METHODS - //
+
+export let unique = fn (input: String, offset: Number, stride: Number): Boolean {
+    // prepare the initial character to check
+    mut fixed?: String;
+
+    // check through all the characters in our string
+    for (ii in Iterator.range(offset, input.size(), stride)) {
+        // get the current character
+        let ch = input.at(ii);
+
+        // check if our character matches
+        if (ch == fixed || ch == "?") continue;
+
+        // if already cached a value, then fail
+        if (fixed != Void) return False;
+
+        // otherwise set this as our fixed character
+        fixed = ch;
+    }
+
+    // successfully found only one valid character
+    return True;
+};
+
+export let minify = fn (barcode: String): Number {
+    // iterate over offset slices of different permuntations
+    for (ss in Iterator.range(1, barcode.size() + 1)) {
+        // our goal is some length of text that fits uniquely
+        mut fits = True;
+
+        // check for every permutation within this range
+        for (oo in Iterator.range(ss)) {
+            let valid = unique(barcode, oo, ss);
+            if (!(fits &&= valid)) break;
+        }
+
+        // if we have a suitable result, then exit
+        if (fits) return ss;
+    }
+
+    // if we every make it through every permutation, then length is minimum
+    return barcode.size();
+};

@@ -1,1 +1,29 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 4: Perilous Pier ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/4
+///
+
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// read all the available barcodes to be minified
+let input = FS.read_text("data/input.txt");
+let barcodes: List[String] = input.split("\n");
+
+// determine the total minimum instructions required
+let instructions = barcodes.fold(0, fn (acc: Number, barcode: String): Number {
+    return acc + Utils.minify(barcode);
+});
+
+// determine the combined barcode for our total set
+let combined = Utils.minify(barcodes.join(""));
+
+// and show the final solutions now
+Debug.println("Solution 1: {0}".fmt(instructions));
+Debug.println("Solution 2: {0}".fmt(combined));

@@ -1,4 +1,4 @@
-# 2026-12-04: ???
+# 2026-12-04: Perilous Pier
 
 Todo...
 
@@ -20,11 +20,13 @@ Here are the statistics for my desktop and laptop to run both solutions sequenti
 
 $ hyperfine "sabre run --cwd 2026-12/04"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/04
+>   Time (mean ± σ):      27.5 ms ±   0.5 ms    [User: 21.1 ms, System: 7.9 ms]
+>   Range (min … max):    26.6 ms …  28.7 ms    107 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/04
 
-> Peak RAM: ??? KB
+> Peak RAM: 16592 KB
 ```
 
 > **Note:** Typical usage is around 1.6ms startup on my desktop above.
