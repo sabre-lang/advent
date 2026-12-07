@@ -1,4 +1,4 @@
-# 2026-12-06: ???
+# 2026-12-06: Obscured Airfield
 
 Todo...
 
@@ -20,11 +20,13 @@ Here are the statistics for my desktop and laptop to run both solutions sequenti
 
 $ hyperfine "sabre run --cwd 2026-12/06"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/06
+>   Time (mean ± σ):      15.7 ms ±   0.4 ms    [User: 10.8 ms, System: 6.7 ms]
+>   Range (min … max):    14.8 ms …  17.2 ms    190 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/06
 
-> Peak RAM: ??? KB
+> Peak RAM: 15788 KB
 ```
 
 > **Note:** Typical usage is around 1.6ms startup on my desktop above.

@@ -1,1 +1,27 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 6: Obscured Airfield ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/6
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+import "types.sabre" as { Beacon };
+
+// - SOLUTIONS - //
+
+// prepare the input target and anchors to be used
+let target = 2026;
+let anchors = [
+    [1, Beacon(47, 30)], // Anchor 1
+    [2, Beacon(29, 59)], // Anchor 2
+    [3, Beacon(56, 35)], // Anchor 3
+];
+
+// parse the available light coordinates
+let grid = Utils.parse("data/input.txt");
+let coords = grid.locate(target, anchors);
+
+// show our final solutions that we obtained
+Debug.println("Solution 1: {0}".fmt(grid.center()));
+Debug.println("Solution 2: {0}".fmt(coords));

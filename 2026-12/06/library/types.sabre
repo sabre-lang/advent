@@ -1,0 +1,127 @@
+//! @brief Light Node Structure.
+export class Light(a_id: Number, a_connections: List[Number] = []) {
+    public let identifier = a_id;
+    public let connections = a_connections;
+};
+
+//! @brief Beacon Point Structure.
+export class Beacon(a_x: Number, a_y: Number) {
+    public let xx = a_x;
+    public let yy = a_y;
+};
+
+//! @brief Beacon Symmetry Structure.
+export class Symmetry(a_sign: Beacon, a_swap: Boolean) {
+    public let swap = a_swap;
+    public let sign = a_sign;
+};
+
+//! @brief Light Grid Structure.
+export class Grid(a_nodes: List[Number], a_lights: List[Light], a_stride?: Number) {
+    // - PROPERTIES - //
+
+    public let nodes = a_nodes;
+    public let lights = a_lights;
+    public let stride = a_stride ?? (a_nodes.size() ** 0.5);
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Gets the center value of the grid.
+    public let center = fn: Number {
+        let half = (Self.stride / 2).floor();
+        return Self.nodes.get(half * Self.stride + half) + 1;
+    };
+
+    //! @brief Handles locating a target based on given anchor points.
+    public let locate = fn (target: Number, anchors: List[List]): String {
+        // ensure that we actually have been given some anchors
+        if (anchors.size() != 3) panic "Grid.locate expected 3 anchors only";
+
+        // prepare the known anchor identifiers to be used
+        let known = anchors.map[Number](fn (anchor: List) => anchor.get(0) - 1);
+
+        // ensure we also allow resolving our target
+        known.push_back(target - 1);
+
+        // determine the largest value in our known values to build a locals list
+        let locals = List.filled[Beacon](target, Void as Any);
+
+        // resolve all the local beacons firstly
+        for (yy in Iterator.range(Self.stride)) {
+            for (xx in Iterator.range(Self.stride)) {
+                let index = yy * Self.stride + xx;
+                let identifier = Self.nodes.get(index);
+
+                // ignore if not found in our known list
+                if (known.first_index_of(identifier) == -1) continue;
+
+                // push back our beacon instance now
+                locals.set(identifier, Beacon(xx, yy));
+            }
+        }
+
+        // test all 8 dihedral symmetries to align local coordinates
+        let target_local = locals.get(target - 1);
+        let p1_local = locals.get(anchors.get(0).get(0) - 1);
+        let p2_local = locals.get(anchors.get(1).get(0) - 1);
+        let p3_local = locals.get(anchors.get(2).get(0) - 1);
+
+        // determine the true points that we will be using
+        let p1_true: Beacon = anchors.get(0).get(1);
+        let p2_true: Beacon = anchors.get(1).get(1);
+        let p3_true: Beacon = anchors.get(2).get(1);
+
+        // prepare all the symmetries to iterate over
+        let symmetries = [
+            Symmetry(Beacon(1, 1), True),
+            Symmetry(Beacon(1, 1), False),
+            Symmetry(Beacon(1, -1), True),
+            Symmetry(Beacon(1, -1), False),
+            Symmetry(Beacon(-1, 1), True),
+            Symmetry(Beacon(-1, 1), False),
+            Symmetry(Beacon(-1, -1), False),
+            Symmetry(Beacon(-1, -1), True),
+        ];
+
+        // iterate over the symmetries to get a suitable coordinate
+        for (ss in symmetries) {
+            let t1 = Self.m_transform(p1_local, ss);
+            let t2 = Self.m_transform(p2_local, ss);
+            let t3 = Self.m_transform(p3_local, ss);
+
+            // prepare our distances to compare
+            let dx = p1_true.xx - t1.xx;
+            let dy = p1_true.yy - t1.yy;
+
+            // ensure that each vector has the same distance now
+            mut matches = (t2.xx + dx == p2_true.xx) 
+                && (t2.yy + dy == p2_true.yy)
+                && (t3.xx + dx == p3_true.xx)
+                && (t3.yy + dy == p3_true.yy);
+
+            // only return the coordinates for a suitable match
+            if (!matches) continue;
+
+            // get the final beacon and convert to output
+            let beacon = Self.m_transform(target_local, ss);
+            return "{0},{1}".fmt(beacon.xx + dx, beacon.yy + dy);
+        }
+
+        // if all else fails, then there is no valid orientation for our inputs
+        panic "Invalid orientation!";
+    };
+
+    // - PRIVATE METHODS - //
+
+    //! @brief Transforms a beacons location based on a given symmetry.
+    //! @param beacon                       Beacon to transform.
+    //! @param symmetry                     Symmetry to apply.
+    private let m_transform = fn (beacon: Beacon, symmetry: Symmetry): Beacon {
+        // destructure the incoming beacon
+        let xx = beacon.xx * symmetry.sign.xx;
+        let yy = beacon.yy * symmetry.sign.yy;
+
+        // return based on whether we swap or not
+        return symmetry.swap ? Beacon(yy, xx) : Beacon(xx, yy);
+    };
+};

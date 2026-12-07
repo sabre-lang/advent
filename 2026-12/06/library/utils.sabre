@@ -1,0 +1,183 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Light, Grid };
+
+// - HELPER METHODS - //
+
+//! @brief Handles pretty-printing a grid.
+//! @param grid                     Grid to print.
+export let prettify = fn (grid: Grid) {
+    // iterate over the available nodes now
+    for (yy in Iterator.range(grid.stride)) {
+        // iterate over each of this rows nodes
+        for (xx in Iterator.range(grid.stride)) {
+            if (xx != 0) Debug.print(" | ");
+            let index = yy * grid.stride + xx;
+            Debug.print(grid.nodes.get(index) + 1);
+        }
+
+        // update the current line
+        Debug.println();
+    }
+};
+
+//! @brief Handles parsing a given input into a grid.
+//! @param input                    Coordinates input.
+export let parse = fn (input: String): Grid {
+    // read the input buffer to be parsed
+    let lines = FS.read_text(input).split("\n");
+
+    // determine our grid stride to be used
+    let maximum = lines.size();
+    let stride = (maximum ** 0.5).round();
+
+    // read all the available lights available
+    let lights = m_parse(lines);
+
+    // prepare the resulting grid to be obtains
+    let grid = List.filled(stride ** 2, 0);
+    let visited = List.filled(lights.size(), False);
+
+    // find any initial corner for our grid
+    let first_light: Light = lights.fold(Void as Any, fn (cc: Light, light: Light): Light {
+        if (cc != Void || light == Void) return cc;
+        return light.connections.size() == 2 ? light : cc;
+    });
+
+    // get the initial details from the first corner
+    let first_corner = first_light.identifier;
+    let first_edge = first_light.connections.front();
+
+    // assign the initial corner now
+    grid.set(0, first_corner);
+    visited.set(first_corner, True);
+
+    // place (1, 0) using the corner connections
+    grid.set(1, first_edge);
+    visited.set(first_edge, True);
+
+    // fill the top row using border nodes (degree < 4)
+    for (xx in Iterator.range(2, stride)) {
+        // get the previous potential connections
+        let edge = lights.get(grid.get(xx - 1));
+
+        // find the next non-visted connection to be added
+        for (ee in edge.connections) {
+            // get the coinciding light identifier
+            let nn = lights.get(ee).identifier;
+
+            // ignore already visited lights and non-borders
+            if (visited.get(nn)) continue;
+            if (lights.get(nn).connections.size() > 3) continue;
+
+            // add this node to the grid
+            grid.set(xx, nn);
+            visited.set(nn, True);
+            break; // found so stop
+        }
+    }
+
+    // fill all the remaining rows
+    for (yy in Iterator.range(1, stride)) {
+        let current_row = yy * stride;
+        let previous_row = (yy - 1) * stride;
+        let edge = lights.get(grid.get(previous_row));
+
+        // find this current edge instance to be added
+        for (ee in edge.connections) {
+            // get the coinciding light identifier
+            let nn = lights.get(ee).identifier;
+
+            // ignore if already visited
+            if (visited.get(nn)) continue;
+
+            // add this node to the grid
+            grid.set(current_row, nn);
+            visited.set(nn, True);
+            break; // found so stop
+        }
+
+        // complete the remaining columns now
+        for (xx in Iterator.range(1, stride)) {
+            let left = grid.get(current_row + xx - 1);
+            let above = grid.get(previous_row + xx);
+            let neighbours = lights.get(above).connections;
+
+            // find this current edge instance to be added
+            for (ee in lights.get(left).connections) {
+                // get the coinciding light identifier
+                let nn = lights.get(ee).identifier;
+
+                // ignore if already visited or not in top neighbours
+                if (visited.get(nn)) continue;
+                if (neighbours.first_index_of(nn) == -1) continue;
+
+                // add this node to the grid
+                grid.set(current_row + xx, nn);
+                visited.set(nn, True);
+                break; // found so stop
+            }
+        }
+    }
+
+    // return the resulting grid instance
+    return Grid(grid, lights, stride);
+};
+
+// - PRIVATE METHODS  //
+
+//! @brief Handles parsing a given input into a grid.
+//! @param lines                    Coordinate lines.
+let m_parse = fn (lines: List[String]): List[Light] {
+    // prepare our unordered list of lights
+    mut largest: Number = 0;
+    let unordered: List[Light] = [];
+
+    // prepare a simple numeric parser for identifiers
+    let identifier = fn (text: String) => Number.parse(text) - 1;
+
+    // firstly read all our lights into a suitable found array
+    for (line in lines) {
+        // parse the baseline light node
+        let dash = line.first_index_of("-");
+        let uu = identifier(line.slice(0, dash));
+        let wires = line.slice(dash + 1).split(",").map(identifier);
+
+        // update the current largest that we have found
+        if (uu > largest) largest = uu;
+
+        // update our ordering or lights to be used
+        unordered.push_back(Light(uu, wires));
+    }
+
+    // prepare our lights to be output for our grid
+    let lights = List.filled[Light](largest + 1, Void as Any);
+
+    // convert our input into an undirected adjacency list of lights
+    for (light in unordered) {
+        // parse the baseline light node
+        let uu = light.identifier;
+
+        // assign the light if not already set
+        if (!lights.get(uu)) lights.set(uu, light);
+
+        // attempt filling our connections now
+        for (vv in light.connections) {
+            // add this instance to those available
+            if (!lights.get(vv)) lights.set(vv, Light(vv));
+
+            // get the edges for each of our nodes
+            let uc = lights.get(uu).connections;
+            let vc = lights.get(vv).connections;
+
+            // ensure our edges have been connected now
+            if (uc.first_index_of(vv) == -1) uc.push_back(vv);
+            if (vc.first_index_of(uu) == -1) vc.push_back(uu);
+        }
+    }
+
+    // resolve the resulting lights
+    return lights;
+};

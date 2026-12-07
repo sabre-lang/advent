@@ -1,5 +1,9 @@
 // - HELPER METHODS - //
 
+//! @brief Determines whether a given input has only one character.
+//! @param input                    Input to validate.
+//! @param offset                   Offset of input.
+//! @param stride                   Stride to inherit.
 export let unique = fn (input: String, offset: Number, stride: Number): Boolean {
     // prepare the initial character to check
     mut fixed?: String;
@@ -23,6 +27,8 @@ export let unique = fn (input: String, offset: Number, stride: Number): Boolean 
     return True;
 };
 
+//! @brief Handles minifying a barcode to total instructions required.
+//! @param barcode                      Barcode input.
 export let minify = fn (barcode: String): Number {
     // iterate over offset slices of different permuntations
     for (ss in Iterator.range(1, barcode.size() + 1)) {
