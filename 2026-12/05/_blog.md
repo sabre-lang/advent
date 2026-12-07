@@ -41,11 +41,13 @@ $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/05
 
 $ hyperfine "sabre run --cwd 2026-12/05"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/05
+>   Time (mean ± σ):      86.1 ms ±   9.0 ms    [User: 76.4 ms, System: 9.3 ms]
+>   Range (min … max):    78.2 ms … 121.8 ms    33 runs
 
 $ /usr/bin/time -l sabre run --cwd 2026-12/05 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
 
-> Peak RAM: ??? KB
+> Peak RAM: 3732 KB
 ```
 
 > **Note:** Typical usage is around 10ms startup on my laptop above.

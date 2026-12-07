@@ -1,22 +1,11 @@
 // Crate Modules
-import "button.sabre" as _;
-
-// - PROPERTIES - //
-
-/// Currently there are some issues with importing individual
-/// properties from a module (eg: import "..." as { ... }) that
-/// causes a compilation panic. Once this is fixed, I will update
-/// this script to inherit values normally.
-
-let Op = _.Op;
-let Button = _.Button;
-type Button = _.Button;
+import "button.sabre" as { Op, Button };
 
 // - HELPER METHODS - //
 
 //! @brief Helper for parsing button operations.
 //! @param segment                  Segment to parse.
-export let parse = fn (segment: String): _.Button {
+export let parse = fn (segment: String): Button {
     // remove the leading/trailing brackets
     let inner = segment.slice(1, -1);
 
