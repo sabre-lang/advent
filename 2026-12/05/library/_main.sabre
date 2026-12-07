@@ -1,1 +1,24 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 5: Rhythmic Factory ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/5
+///
+
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// get the incoming buttons to be solved
+let microwave = FS.read_text("data/input.txt");
+
+// attempt determining our counts required
+let minimum = Utils.interpret(microwave, 3);
+let maximum = Utils.interpret(microwave, Infinity);
+
+// and show the final solutions now
+Debug.println("Solution 1: {0}".fmt(minimum));
+Debug.println("Solution 2: {0}".fmt(maximum));

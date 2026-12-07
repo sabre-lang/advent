@@ -1,4 +1,4 @@
-# 2026-12-05: ???
+# 2026-12-05: Rhythmic Factory
 
 Todo...
 
@@ -20,11 +20,13 @@ Here are the statistics for my desktop and laptop to run both solutions sequenti
 
 $ hyperfine "sabre run --cwd 2026-12/05"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/05
+>   Time (mean ± σ):      41.0 ms ±   1.9 ms    [User: 36.5 ms, System: 6.1 ms]
+>   Range (min … max):    39.4 ms …  50.9 ms    58 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/05
 
-> Peak RAM: ??? KB
+> Peak RAM: 12008 KB
 ```
 
 > **Note:** Typical usage is around 1.6ms startup on my desktop above.

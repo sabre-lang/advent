@@ -1,0 +1,98 @@
+//! Button Operations Enumeration.
+export enum Op {
+    OCT,
+    BKSP,
+    MUL,
+    DIV,
+    APP,
+    REP,
+};
+
+//! Button Representation.
+export class Button(a_op: Op, a_value: Number = 0, a_target: Number = 0) {
+    // - PROPERTIES - //
+
+    private let m_op = a_op;
+    private let m_value = a_value;
+    private let m_target = a_target;
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Converts a button to a suitable label.
+    public let label = fn: String {
+        // handle based on the incoming operation
+        match (Self.m_op) {
+            Op.OCT: return "[oct]",
+            Op.BKSP: return "[bksp]",
+            Op.MUL: return "[*{0}]".fmt(Self.m_value),
+            Op.DIV: return "[/{0}]".fmt(Self.m_value),
+            Op.APP: return "[{0}]".fmt(Self.m_value),
+            Op.REP: return "[{0}->{1}]".fmt(Self.m_target, Self.m_value),
+        }
+
+        // invalid inputs should not reach here
+        panic "Unknown operation: <{0}>".fmt(Self.m_op);
+    };
+
+    //! @brief Handles applying button operations.
+    //! @param input                Input to apply.
+    public let apply = fn (input: Number): Number {
+        // handle based on the incoming operation
+        match (Self.m_op) {
+            Op.OCT: return Self.m_octal(input),
+            Op.BKSP: return (input / 10) | 0,
+            Op.MUL: return input * Self.m_value,
+            Op.DIV: return (input / Self.m_value) | 0,
+            Op.APP: return input * 10 + Self.m_value,
+            Op.REP: return Self.m_replace(input, Self.m_target, Self.m_value),
+        }
+
+        // invalid inputs should not reach here
+        panic "Unknown operation: <{0}>".fmt(Self.m_op);
+    };
+
+    // - PRIVATE METHODS - //
+
+    //! @brief Helper for applying "oct" operations.
+    //! @param input                    Input to convert.
+    private let m_octal = fn (mut input: Number): Number {
+        // prepare some iterative values
+        mut mult = 1;
+        mut result = 0;
+
+        // iterate whilst we have digits to convert
+        loop (input > 0) {
+            result += (input & 7) * mult;
+            input >>= 3;
+            mult *= 10;
+        }
+
+        // return the resulting octal
+        return result;
+    };
+
+    //! Internally handles replacing digits.
+    //! @param input                    Input digits.
+    //! @param before                   Digit to replace.
+    //! @param after                    Replacement digit.
+    private let m_replace = fn (mut input: Number, before: Number, after: Number): Number {
+        // handle some common immediate conditions
+        if (before == after) return input;
+        if (input == 0) return before == 0 ? after : 0;
+
+        // iterative values
+        mut mult = 1;
+        mut result = 0;
+
+        // prepare an iterative translation of digits
+        loop (input > 0) {
+            let digit = input % 10;
+            result += (digit == before ? after : digit) * mult;
+            input = (input / 10) | 0;
+            mult *= 10;
+        }
+
+        // and return the result now
+        return result;
+    };
+};

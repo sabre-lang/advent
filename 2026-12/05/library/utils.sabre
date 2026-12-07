@@ -1,0 +1,89 @@
+// Crate Modules
+import "button.sabre" as _;
+
+// - PROPERTIES - //
+
+/// Currently there are some issues with importing individual
+/// properties from a module (eg: import "..." as { ... }) that
+/// causes a compilation panic. Once this is fixed, I will update
+/// this script to inherit values normally.
+
+let Op = _.Op;
+let Button = _.Button;
+type Button = _.Button;
+
+// - HELPER METHODS - //
+
+//! @brief Helper for parsing button operations.
+//! @param segment                  Segment to parse.
+export let parse = fn (segment: String): _.Button {
+    // remove the leading/trailing brackets
+    let inner = segment.slice(1, -1);
+
+    // construct a button based on the input
+    if (inner == "oct") return Button(Op.OCT);
+    else if (inner == "bksp") return Button(Op.BKSP);
+    else if (inner.starts_with("*")) return Button(Op.MUL, Number.parse(inner.slice(1)));
+    else if (inner.starts_with("/")) return Button(Op.DIV, Number.parse(inner.slice(1)));
+    else if (!inner.contains("->")) return Button(Op.APP, Number.parse(inner));
+
+    // otherwise we have a replacement, which takes some extra work
+    let pairs: List[String] = inner.split("->");
+    let target = Number.parse(pairs.get(0));
+    let value = Number.parse(pairs.get(1));
+    return Button(Op.REP, value, target);
+};
+
+//! @brief Handles applying microwave programs.
+//! @param input                    Available buttons.
+//! @param bounds                   Maximum allowed inputs.
+export let interpret = fn (input: String, bounds: Number = 10000): Number {
+    // convert our input into suitable buttons
+    let segments: List[String] = input.split(" ");
+    let buttons: List[Button] = segments.map(parse);
+
+    // store some queued values and total button presses
+    let counts = List.filled(10000, 0);
+    let pressed = List.filled(10000, 0);
+
+    // prepare some iterative values for a breadth-first search
+    mut head = 0;
+    mut tail = 1;
+
+    // bump the initially queued value to be tested
+    counts.set(0, 0);
+    pressed.set(0, 1);
+
+    // iterate whilst possible to do so
+    loop (head < tail) {
+        // get our current presses to take
+        let current = counts.get(head);
+        let step = pressed.get(current);
+
+        // exit when possibly required
+        if (step > bounds) break;
+
+        // apply all the buttons available now
+        for (button in buttons) {
+            // apply the current button instance
+            let next = button.apply(current);
+
+            // ignore if we have a number that exceeds or already pressed
+            if (next > 9999) continue;
+            if (pressed.get(next) != 0) continue;
+
+            // can safely update our current values
+            pressed.set(next, step + 1);
+            counts.set(tail, next);
+
+            // search for more sequences
+            tail += 1;
+        }
+
+        // update some cumulative values
+        head += 1;
+    }
+
+    // and return the final counts that we obtained summed up
+    return counts.fold(0, fn (acc: Number, value: Number) => acc + value);
+};
