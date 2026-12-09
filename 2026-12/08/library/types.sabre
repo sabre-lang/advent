@@ -1,0 +1,8 @@
+// - TYPEDEFS - //
+
+//! @brief Denotes a given input situation.
+export class Situation(a_seed: String, a_start: Number, a_length: Number) {
+    public let seed = a_seed;
+    public let start = a_start;
+    public let length = a_length;
+};

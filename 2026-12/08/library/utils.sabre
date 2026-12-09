@@ -1,0 +1,76 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Situation };
+
+// - HELPER METHODS  //
+
+//! @brief Helper for parsing input password situations.
+//! @param input                    Input file.
+export let parse = fn (input: String): Situation {
+    // parse the base lines from our input
+    let lines = FS.read_text(input).split("\n");
+
+    // ensure that we have at least three lines
+    if (lines.size() != 3) panic "Invalid input: '{0}'".fmt(input);
+
+    // prepare a common payload parser for our values
+    let payload = fn (line: String) => line.split(": ").get(1);
+
+    // convert each of our items now
+    let seed = payload(lines.get(0));
+    let start = Number.parse(payload(lines.get(1)));
+    let length = Number.parse(payload(lines.get(2)));
+
+    // and return the resulting situation
+    return Situation(seed, start, length);
+};
+
+//! @brief Helper reduction algorithm using triangular numbers.
+//! @param seed                     Password seed.
+//! @param index                    Current index.
+export let reduce = fn (seed: String, mut index: Number): String {
+    // cache the incoming seed length
+    let length = seed.size();
+
+    // iterate whilst we have some index to go
+    loop (index >= length) {
+        // get the current remainder to go
+        let remainder = index - length;
+
+        // calculate which nth step this index was based on triangular root formula
+        let nth = (((((8 * remainder) + 1) ** 0.5) + 1) / 2).floor();
+
+        // find the starting position of the nth step and relative index within it
+        let from = length + (nth * (nth - 1)) / 2;
+
+        // map the reversed character back to its source position
+        index = 2 * nth - 2 - (index - from);
+    }
+
+    // return the resulting seed character
+    return seed.at(index) ?? "";
+};
+
+//! @brief Helper method for coordinating decoding.
+//! @param situation                Parsed situation.
+//! @param offset                   Password offset (salt).
+export let decode = fn (situation: Situation, offset: Number = 0): String {
+    // prepare the output password
+    mut password = "";
+
+    // destructure some components
+    let seed = situation.seed;
+    let start = situation.start;
+    let length = situation.length;
+
+    // iterate over the required password to build
+    for (ii in Iterator.range(-1, length - 1)) {
+        let index = start + offset + ii;
+        password += reduce(seed, index);
+    }
+
+    // return the resulting password
+    return password;
+};

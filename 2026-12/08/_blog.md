@@ -1,4 +1,4 @@
-# 2026-12-08: ???
+# 2026-12-08: Word Pass
 
 Todo...
 
@@ -39,11 +39,13 @@ $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/08
 
 $ hyperfine "sabre run --cwd 2026-12/08"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/08
+>   Time (mean ± σ):      19.5 ms ±   3.6 ms    [User: 11.3 ms, System: 8.6 ms]
+>   Range (min … max):    15.0 ms …  56.4 ms    125 runs
 
 $ /usr/bin/time -l sabre run --cwd 2026-12/08 2>&1 | awk '/peak memory footprint/ {printf "Peak RAM: %.0f KB\n", $1/1024}'
 
-> Peak RAM: ??? KB
+> Peak RAM: 2200 KB
 ```
 
 > **Note:** Typical usage is around 10ms startup on my laptop above.

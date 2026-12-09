@@ -1,1 +1,24 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 8: Word Pass ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/8
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// parse the situation from our input
+let situation = Utils.parse("data/input.txt");
+
+// prepare a common salt to be used
+let salt = 100000000000000;
+
+// attempt decoding each of our solutions now
+let baseline = Utils.decode(situation);
+let hidden = Utils.decode(situation, salt);
+
+// show the resulting solutions now
+Debug.println("Solution 1: {0}".fmt(baseline));
+Debug.println("Solution 2: {0}".fmt(hidden));
