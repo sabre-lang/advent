@@ -1,3 +1,5 @@
+// - TYPEDEFS - //
+
 //! @brief Light Node Structure.
 export class Light(a_id: Number, a_connections: List[Number] = []) {
     public let identifier = a_id;
@@ -94,7 +96,7 @@ export class Grid(a_nodes: List[Number], a_lights: List[Light], a_stride?: Numbe
             let dy = p1_true.yy - t1.yy;
 
             // ensure that each vector has the same distance now
-            mut matches = (t2.xx + dx == p2_true.xx) 
+            mut matches = (t2.xx + dx == p2_true.xx)
                 && (t2.yy + dy == p2_true.yy)
                 && (t3.xx + dx == p3_true.xx)
                 && (t3.yy + dy == p3_true.yy);
