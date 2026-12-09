@@ -1,1 +1,22 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 7: Lava Flows ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/7
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// read the available instructions
+let equations = Utils.parse("data/input.txt");
+let solutions = Utils.solve(equations);
+
+// determine the available indices
+let xx = Object.get(solutions, "X");
+let ss = Object.get(solutions, "SHOVEL");
+
+// attempt finding the result required
+Debug.println("Solution 1: {0},{1}".fmt(ss.get(0), ss.get(1)));
+Debug.println("Solution 2: {0},{1}".fmt(xx.get(0), xx.get(1)));

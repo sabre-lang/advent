@@ -1,0 +1,90 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Equation, Declare, Between, Offset };
+
+// - HELPER METHODS - //
+
+//! @brief Parses a given input file to equations.
+//! @param input                    Input file.
+export let parse = fn (input: String): List[Equation] {
+    // prepare the output context now
+    let lines = FS.read_text(input).split("\n");
+    let equations = List.filled(lines.size(), Void as Any);
+
+    // iterate over the lines to be parsed now
+    for (line, ii in FS.read_text(input).split("\n")) {
+        // attempt reading target identifier
+        let pairs = line.split(" is ");
+
+        // pull our the target and command to be parsed
+        let target = pairs.get(0);
+        mut command = pairs.get(1);
+
+        // check for leading operations to be handled
+        if (command.starts_with("at")) {
+            command = command.slice("at ".size());
+            let offset = command.split(",");
+            let xx = Number.parse(offset.get(0));
+            let yy = Number.parse(offset.get(1));
+
+            // update our instructions now
+            equations.set(ii, Declare(target, xx, yy));
+        } else if (command.starts_with("between")) {
+            command = command.slice("between ".size());
+            let segments = command.split(" and ");
+
+            // update our instructions now
+            equations.set(ii, Between(target, segments.get(0), segments.get(1)));
+        } else {
+            let segments = command.split(" from ");
+            let offset = segments.get(0).split(",");
+            let dx = Number.parse(offset.get(0));
+            let dy = Number.parse(offset.get(1));
+
+            // update our instructions now
+            equations.set(ii, Offset(target, segments.get(1), dx, dy));
+        }
+    }
+
+    // return the resulting equations now
+    return equations;
+};
+
+//! @brief Handles solving a set of given equations.
+//! @param equations                Equations to solve.
+export let solve = fn (equations: List[Equation]): Record[List[Number]] {
+    // iterate over each of the available equations
+    for (pivot in equations) {
+        // choose the next non-zero pivot key
+        let pk = pivot.terms.next();
+        if (pk.empty()) continue;
+
+        // scale the equation so our coefficient is 1
+        pivot.divide(pivot.terms.resolve(pk));
+
+        // eliminate the pivot from other equations by subtracting scaled copies
+        for (other in equations) {
+            // ensure that we can actually target this pivot
+            if (pivot != other && other.terms.contains(pk)) {
+                // safely can, so we subtract a scaled copy
+                let factor = other.terms.resolve(pk);
+                other.subtract(pivot.scale(factor));
+            }
+        }
+    }
+
+    // prepare an empty set of solutions now
+    let solutions: Any = {};
+
+    // finally convert our results to a solution set
+    for (equation in equations) {
+        let result = equation.solution();
+        if (result is Void) continue;
+        Object.set(solutions, result, equation.const);
+    }
+
+    // return the resulting solutions
+    return solutions;
+};

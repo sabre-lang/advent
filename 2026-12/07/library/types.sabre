@@ -1,0 +1,160 @@
+// - TYPEDEFS - //
+
+//! @brief Coefficients For Equations.
+export class Terms {
+    // - PROPERTIES - //
+
+    // All required terms.
+    private let m_cache: Any = {};
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Checks if this equation is empty.
+    public let empty = fn: Boolean => Object.keys(Self.m_cache).empty();
+
+    //! @brief Gets the next avialable pivot key.
+    public let next = fn: String {
+        let keys = Object.keys(Self.m_cache);
+        return keys.empty() ? "" : keys.get(0);
+    };
+
+    //! @brief Checks if a term exists.
+    //! @param key                  Term key.
+    public let contains = fn (key: String): Boolean => Object.has(Self.m_cache, key);
+
+    //! @brief Drops a term from use.
+    //! @param key                  Term key.
+    public let drop = fn (key: String) => Object.drop(Self.m_cache, key);
+
+    //! @brief Updates a terms value.
+    //! @param key                  Term key.
+    public let keep = fn (key: String, value: Number) => Object.set(Self.m_cache, key, value);
+
+    //! @brief Resolves a suitable term.
+    //! @param key                  Term key.
+    //! @param default              Alternative value.
+    public let resolve = fn (key: String, default: Number = NaN): Number {
+        return Self.contains(key) ? Object.get[Number](Self.m_cache, key) : default;
+    };
+
+    //! @brief Resolves a singular solution if found.
+    public let solution = fn: Any {
+        let keys = Object.keys(Self.m_cache);
+        if (keys.size() == 1) return keys.get(0);
+    };
+
+    //! @brief Scales a set of terms by a factor.
+    //! @param factor               Factor to scale.
+    public let scale = fn (factor: Number): Terms {
+        // construct a new set of terms
+        let clone = Terms();
+
+        // iterate over the available pairs to scale
+        for (key in Object.keys(Self.m_cache)) {
+            let coeff = Object.get[Number](Self.m_cache, key);
+            clone.keep(key, coeff * factor); // update the value
+        }
+
+        // and return the resulting set
+        return clone;
+    };
+
+    //! @brief Divides the coefficients by a given value.
+    //! @param value                Factor to divide.
+    public let divide = fn (value: Number) {
+        for (key in Object.keys(Self.m_cache)) {
+            let coeff = Object.get[Number](Self.m_cache, key);
+            Self.keep(key, coeff / value); // update the value
+        }
+    };
+
+    //! @brief Handles subtraction of a value at a given key.
+    //! @param terms                Terms to subtract.
+    public let subtract = fn (other: Terms) {
+        // prepare a cache for the other set of terms
+        let cache = Object.get(other, "m_cache");
+
+        // and iteratively subtract/eliminate values
+        for (key in Object.keys(cache)) {
+            let coeff = Object.get[Number](cache, key);
+            let result = Self.resolve(key, 0) - coeff;
+            result ? Self.keep(key, result) : Self.drop(key);
+        }
+    };
+};
+
+//! @brief Container for Equation Components.
+export class Equation(a_terms: Terms, a_const: List[Number]) {
+    // - PROPERTIES - //
+
+    public let terms = a_terms;
+    public let const = a_const;
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Clones this equation with a factor.
+    //! @brief factor                   Factor to scale.
+    public let scale = fn (factor: Number): Equation {
+        let xx = factor * Self.const.get(0);
+        let yy = factor * Self.const.get(1);
+        let terms = Self.terms.scale(factor);
+        return Equation(terms, [xx, yy]);
+    };
+
+    //! @brief Resolves a solution only if exactly one solved variable.
+    public let solution = fn => Self.terms.solution();
+
+    //! @brief Coordinates division of an equation.
+    //! @param value                    Factor to divide.
+    public let divide = fn (value: Number) {
+        // ensure we divide the terms as well
+        Self.terms.divide(value);
+
+        // divide the constants as necessary now
+        Self.const.set(0, Self.const.get(0) / value);
+        Self.const.set(1, Self.const.get(1) / value);
+    };
+
+    //! @brief Coordinates subtraction of an equation.
+    //! @param other                    RHS equation to subtract.
+    public let subtract = fn (other: Equation) {
+        // need to subtract each of the available terms
+        Self.terms.subtract(other.terms);
+
+        // update the current coefficients
+        Self.const.set(0, Self.const.get(0) - other.const.get(0));
+        Self.const.set(1, Self.const.get(1) - other.const.get(1));
+    };
+};
+
+// - PUBLIC METHODS - //
+
+//! @brief Helper for constructing coefficient terms.
+export let Coeffs = fn (...pairs: List): Terms {
+    // prepare the baseline terms now
+    let terms = Terms();
+
+    // bind all the required terms now
+    for (pair in pairs) terms.keep(pair.get(0), pair.get(1));
+
+    // return the resulting terms
+    return terms;
+};
+
+//! @brief Helper to construct "declare" equations.
+export let Declare = fn (target: String, xx: Number, yy: Number): Equation {
+    // construct the equation: target = (xx, yy)
+    return Equation(Coeffs([target, 1]), [xx, yy]);
+};
+
+//! @brief Helper to construct "offset" equations.
+export let Offset = fn (target: String, left: String, dx: Number, dy: Number): Equation {
+    // construct the equation: target - left = (dx, dy)
+    return Equation(Coeffs([target, 1], [left, -1]), [dx, dy]);
+};
+
+//! @brief Helper to construct "between" equations.
+export let Between = fn (target: String, left: String, right: String): Equation {
+    // construct the equation: 2 * target - left - right = 0
+    return Equation(Coeffs([target, 2], [left, -1], [right, -1]), [0, 0]);
+};
