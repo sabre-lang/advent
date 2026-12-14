@@ -1,0 +1,36 @@
+// Sabre Modules
+import "sabre:json" as JSON;
+
+// - TYPEDEFS - //
+
+//! @brief Helper for zipping two lists together.
+//! @param left                 Left-most list.
+//! @param right                Right-most list.
+export let Zip = fn (left: List[Number], right: List[Number]): List[Number] {
+    return left.map(fn (item: Number) => [item, right.get(item)]);
+};
+
+//! @brief Helper for hashing sorted states.
+//! @param states               States to hash.
+export let Hash = fn (states: List[Number]): String {
+    return JSON.encode(states);
+};
+
+//! @brief Structure Containing Parts.
+export class Region(
+    a_ww: Number,
+    a_hh: Number,
+    a_robots: List[Number],
+    a_shelters: List[Number],
+    a_distances: List[Number],
+    a_moves: List[List[Number]],
+) {
+    // - PROPERTIES - //
+
+    public let width = a_ww;
+    public let height = a_hh;
+    public let moves = a_moves;
+    public let robots = a_robots;
+    public let shelters = a_shelters;
+    public let distances = a_distances;
+};

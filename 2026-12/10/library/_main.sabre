@@ -1,1 +1,24 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 10: Icy Expanse ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/10
+///
+
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// get the initial input to be parsed
+let regions = Utils.parse("data/input.txt");
+
+// determine the resulting costs
+let minimum = Utils.product(regions, Utils.minify);
+let broadcast = Utils.product(regions, Utils.broadcast);
+
+// show the final solutions now
+Debug.println("Solution 1: {0}".fmt(minimum));
+Debug.println("Solution 2: {0}".fmt(broadcast));

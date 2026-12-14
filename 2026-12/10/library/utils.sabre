@@ -1,0 +1,200 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Zip, Hash, Region };
+
+// - HELPER METHODS - //
+
+//! @brief Handles parsing all available regions.
+//! @param input                    Input file.
+export let parse = fn (input: String): List[Region] {
+    return FS.read_text(input).split("\n\n").map(fn (region: String): Region {
+        // get the available rows and width
+        let rows = region.split("\n");
+        let height = rows.size();
+        let width = rows.get(0).size();
+        let size = width * height;
+
+        // prepare our range details now
+        let robots: List[Number] = [];
+        let shelters: List[Number] = [];
+        let walls = List.filled(size, False);
+        let moves = List.filled[List[Number]](size, Void as Any);
+
+        // convert these into our states and parts
+        for (yy in Iterator.range(height)) {
+            let line = rows.get(yy);
+            for (xx in Iterator.range(width)) {
+                let index = yy * width + xx;
+                match (line.at(xx)) {
+                    "#": walls.set(index, True),
+                    "@": robots.push_back(index),
+                    "S": shelters.push_back(index),
+                }
+            }
+        }
+
+        // prepare a helper for determining a move is suitable
+        let validate = fn (pp: Number, offset: Number): Number {
+            let movement = pp + offset; // prepare the change
+            if (movement < 0 || movement >= size) return pp;
+            else return walls.get(movement) ? pp : movement;
+        };
+
+        // compute all the possible moves available
+        for (pp in Iterator.range(size)) {
+            // construct the require movements now
+            let left = validate(pp, -1);
+            let right = validate(pp, 1);
+            let up = validate(pp, -width);
+            let down = validate(pp, width);
+
+            // and assign the directions now
+            moves.set(pp, [left, right, up, down]);
+        }
+
+        // prepare the todo items to append
+        let queue = shelters.slice();
+        let distances = List.filled(size, Infinity);
+        for (ss in shelters) distances.set(ss, 0);
+
+        // compute all the base distances from our initial shelters
+        loop (queue.size()) {
+            let tt = queue.pop_front();
+            for (vv in moves.get(tt)) {
+                if (!distances.get(vv).is_inf()) continue;
+                distances.set(vv, distances.get(tt) + 1);
+                queue.push_back(vv); // ensure we check here
+            }
+        }
+
+        // construct the resulting region now
+        return Region(width, height, robots, shelters, distances, moves);
+    });
+};
+
+//! @brief Helper for determing resulting product costs.
+//! @param input                    Input to calculate.
+//! @param cost                     Cost method given.
+export let product = fn (regions: List[Region], cost: fn (rr: Region) -> Number): Number {
+    // prepare the baseline result
+    mut total = 1;
+
+    // accumulate over each region now
+    for (region in regions) total *= cost(region);
+
+    // return the resulting total
+    return total;
+};
+
+//! @brief Calculates cost for minifying instructions.
+//! @param region                   Region to calculate.
+export let minify = fn (region: Region): Number {
+    // prepare the total output to be determined
+    mut total = 0;
+
+    // cache some variables for easier access
+    let robots = region.robots;
+    let distances = region.distances;
+
+    // sum all the regions robot distances
+    for (robot in robots) {
+        let dd = distances.get(robot);
+        if (!dd.is_inf()) total += dd;
+        else panic "Robot not accessible";
+    }
+
+    // and return the final result
+    return total;
+};
+
+//! @brief Maximum broadcast distance heuristic for all robots.
+//! @param robots                   Robots positions.
+//! @param distances                Distances to check.
+export let heuristic = fn (robots: List[Number], distances: List[Number]): Number {
+    // baseline maximum heuristic value
+    mut maximum = 0;
+
+    // iterate over the robots now
+    for (robot in robots) {
+        let dd = distances.get(robot);
+        if (dd > maximum) maximum = dd;
+    }
+
+    // return the resulting maximum now
+    return maximum;
+};
+
+//! @brief Calculates cost for broadcasting instructions.
+//! @param region                   Region to calculate.
+export let broadcast = fn (region: Region): Number {
+    // cache some incoming values to be used
+    let moves = region.moves;
+    mut robots = region.robots;
+    let distances = region.distances;
+
+    // prepare our heuristic for A* algorithm
+    let hh = heuristic;
+    mut ff = hh(robots, distances);
+
+    // prepare a bucket typing to use
+    type Bucket = List[List[Number]];
+
+    // prepare all the potential todo items
+    let seen: Record = {} as Any;
+    let queue = List.filled[Bucket](distances.size(), Void as Any);
+    let ignore = fn (ff: Number, queue: List[Bucket]): Boolean {
+        // check if we exceeded the maximum bucket queue
+        if (ff >= queue.size()) panic "Unbounded solution!";
+
+        // otherwise check against the current bucket
+        let bucket = queue.get(ff);
+        if (bucket == Void) return True;
+        else return bucket.empty();
+    };
+
+    // fill the queue with empty values
+    for (_, ii in queue) queue.set(ii, []);
+    queue.set(ff, [robots]); // set initial
+
+    // prepare our zipped array of robots
+    let zipped = List.filled[List[Number]](4, Void as Any);
+    for (_, ii in zipped) zipped.set(ii, List.filled(robots.size(), 0));
+
+    // attempt looping our algorithm now
+    loop (hh(robots, distances)) {
+        // bump our cost whilst we do not have targets
+        loop (ignore(ff, queue)) ff += 1;
+
+        // get the current head value now
+        robots = queue.get(ff).pop_back();
+
+        // check if our hashed value has been seen
+        let hash = Hash(robots);
+        if (Object.has(seen, hash)) continue;
+        Object.set(seen, hash, Void); // viewed
+
+        // calculate our current goal cost now
+        let gg = ff - hh(robots, distances) + 1;
+
+        // prepare the zipped selection of robot positions
+        for (robot, ii in robots) {
+            for (movement, jj in moves.get(robot)) {
+                zipped.get(jj).set(ii, movement);
+            }
+        }
+
+        // generate the next items to be appended
+        for (next in zipped) {
+            // ensure we only append sets that have not been seen
+            if (Object.has(seen, Hash(next))) continue;
+
+            // otherwise we can append to search queue
+            queue.get(gg + hh(next, distances)).push_back(next.slice());
+        }
+    }
+
+    // return the resulting minimum cost
+    return ff;
+};
