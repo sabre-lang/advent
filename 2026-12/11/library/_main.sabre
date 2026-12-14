@@ -1,1 +1,19 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 11: Sprawling Warehouse ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/11
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// parse the initial accumulator value
+let program = Utils.parse("data/input.txt");
+let forward = Utils.forward(program, 2026);
+let backward = Utils.backward(program, 2026);
+
+// show the final solutions now
+Debug.println("Solution 1: {0}".fmt(forward));
+Debug.println("Solution 2: {0}".fmt(backward));

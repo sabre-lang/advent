@@ -1,0 +1,32 @@
+// - TYPEDEFS - //
+
+//! @brief Math Utilities Namespace.
+export namespace Math {
+    export let min = fn (aa, bb): Number => aa is Void || bb < aa ? bb : aa;
+    export let max = fn (aa, bb): Number => aa is Void || bb > aa ? bb : aa;
+};
+
+//! @brief Instruction Operation Structure.
+export class Operation(a_value: Number, a_guard: Number, a_flip: Boolean, a_cmp?: String = Void) {
+    // - PROPERTIES - //
+
+    public let value = a_value;
+    public let guard = a_guard;
+    public let cmp = a_cmp;
+    public let flip = a_flip;
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Denotes if an instruction can be skipped.
+    //! @brief acc                      Accumulator value.
+    public let skip = fn (acc: Number): Boolean {
+        // test against known comparators
+        match (Self.cmp) {
+            "<": return acc >= Self.guard,
+            ">": return acc <= Self.guard,
+        }
+
+        // never skip when not given a condiiton
+        return False;
+    };
+};

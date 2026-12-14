@@ -1,0 +1,186 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Math, Operation };
+
+// - HELPER METHODS - //
+
+//! @brief Helper for parsing terms.
+//! @brief instruction              Instruction to parse.
+export let term = fn (instruction: String): List {
+    // check if we have an accumulator since it is an easy case
+    if (instruction.starts_with("acc")) return [Void, 3];
+
+    // otherwise read the incoming number whilst we can
+    let value = Number.parse(instruction);
+    return [value, String.from(value).size()];
+};
+
+//! @brief Helper for parsing conditionals.
+//! @brief instruction              Instruction to parse.
+export let conditional = fn (mut instruction: String): List {
+    // prepare some constants for performance
+    let leading = "if acc ";
+
+    // ignore if there is no suitable value
+    if (!instruction.starts_with(leading)) return [];
+
+    // reduce the leading characters now
+    instruction = instruction.slice(leading.size());
+
+    // determine our operator to be used
+    let comparator: Any = instruction.at(0);
+    instruction = instruction.slice(2);
+
+    // and resolve the resulting condition
+    return [comparator, Number.parse(instruction)];
+};
+
+//! @brief Handles parsing inputs into a list of operations.
+//! @param input                    Input file.
+export let parse = fn (input: String): List[Operation] {
+    // prepare some constants for performance
+    let leading = "acc = ".size();
+
+    // prepare all the lines to be parsed
+    let lines = FS.read_text(input).split("\n");
+
+    // prepare all constructed program
+    let program = List.filled[Operation](lines.size(), Void as Any);
+
+    // iterate over the incoming instructions
+    for (line, ii in lines) {
+        // always remove the leading "acc = " segment
+        mut instruction = line.slice(leading);
+
+        // check for the incoming LHS term now
+        let left = term(instruction);
+        instruction = instruction.slice(left.get(1) + 1);
+
+        // determine what type of operator we have
+        let flip = instruction.at(0) == "-";
+        instruction = instruction.slice(2);
+
+        // check for the incoming RHS term now
+        let right = term(instruction);
+        instruction = instruction.slice(right.get(1) + 1);
+
+        // append the current equation now
+        let condition = conditional(instruction);
+
+        // determine all our operation details
+        let value = left.get(0) is Number ? left.get(0) : right.get(0);
+        let guard = condition.size() ? condition.get(1) : 0;
+        let cmp = condition.size() ? condition.get(0) : Void;
+
+        // construct our final operation now
+        program.set(ii, Operation(value, guard, flip, cmp));
+    }
+
+    // return the resulting accumulator
+    return program;
+};
+
+//! @brief Steps through operations forwards.
+//! @param program                      Program operations.
+//! @param acc                          Initial accumulator.
+export let forward = fn (program: List[Operation], mut acc: Number = 0): Number {
+    // iterate over the program
+    for (op in program) {
+        // check the comparison state now
+        if (op.skip(acc)) continue;
+
+        // update the accumulator now
+        acc = op.flip ? op.value - acc : acc + op.value;
+    }
+
+    // return the resulting accumulator
+    return acc;
+};
+
+//! @brief Handles determining total location identifiers that produce a given target.
+//! @param program                      Program operations.
+//! @param target                       Target accumulator.
+export let backward = fn (program: List[Operation], target: Number = 0): Number {
+    // prepare our intervals that we will use
+    mut intervals: List[List] = [[Void, Void, 1]];
+
+    // prepare a helper for adding
+    let add = fn (low, high, nn: Number, cache) {
+        // ignore when we have a truly invalid range
+        if (low != Void && high != Void && low > high) return;
+
+        // construct the current key now
+        let key = "{0},{1}".fmt(low, high);
+        let range = Object.get(cache, key);
+
+        // and either update or assign our range
+        if (range) range.set(2, range.get(2) + nn);
+        else Object.set(cache, key, [low, high, nn]);
+    };
+
+    // prepare a helper for moving values
+    let move = fn (op: Operation, low, high, nn: Number, cache) {
+        // prepare the incoming value to be moved
+        let value: Any = op.value;
+
+        // attempt moving as necessary now
+        op.flip
+            ? add(high is Void ? Void : value - high, low is Void ? Void : value - low, nn, cache)
+            : add(low is Void ? Void : low + value, high is Void ? Void : high + value, nn, cache);
+    };
+
+    // iterate over our given program
+    for (op in program) {
+        // prepare the next available ranges
+        let next: Record[List[Number]] = {} as Any;
+
+        // iterate over the available ranges
+        for (range in intervals) {
+            // get the current values of the range
+            let low = range.get(0);
+            let high = range.get(1);
+            let nn = range.get(2);
+
+            match (op.cmp) {
+                *: move(op, low, high, nn, next),
+                "<":{
+                    move(op, low, Math.min(high, op.guard - 1), nn, next);
+                    add(Math.max(low, op.guard), high, nn, next);
+                },
+                ">":{
+                    move(op, Math.max(low, op.guard + 1), high, nn, next);
+                    add(low, Math.min(high, op.guard), nn, next);
+                },
+            }
+        }
+
+        // clear the current intervals
+        intervals.clear();
+
+        // and update the the required values
+        for (key in Object.keys(next)) intervals.push_back(Object.get(next, key));
+    }
+
+    // prepare a final output total
+    mut total = 0;
+
+    // iterate over the available intervals
+    for (range in intervals) {
+        // get the properties of the range
+        let low?: Number = range.get(0);
+        let high?: Number = range.get(1);
+        let nn: Number = range.get(2);
+
+        // ensure we can actually append a value
+        let left = target >= (low ?? -Infinity);
+        let right = target <= (high ?? Infinity);
+
+        // ensure both our conditions are satisfied
+        if (left && right) total += nn;
+    }
+
+    // and return the resulting total
+    return total;
+};
