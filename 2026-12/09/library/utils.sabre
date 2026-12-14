@@ -1,0 +1,98 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+
+// Crate Modules
+import "types.sabre" as { Board, Shape, Solver };
+
+// - HELPER METHODS - //
+
+//! @brief Handles parsing circuit boards from inputs.
+//! @param input                Input to parse.
+export let parse = fn (input: String): Solver {
+    // get the incoming lines to fill our board
+    let lines = FS.read_text(input).split("\n");
+
+    // we want to determine some sizes about our board
+    mut traces = 0;
+    let rank = lines.size();
+
+    // reduce performance by using local values
+    let options = List.filled(rank ** 2, 0);
+    let near = List.filled(4 * rank ** 2, 0);
+
+    // and start filling the board as necessary
+    for (line, rr in lines) {
+        for (ch, cc in line) {
+            // determine the current index to use
+            let ii = rr * rank + cc;
+
+            // update our traces if necessary
+            if (ch != "#") traces += 1;
+
+            // bind our details for the options data
+            options.set(ii, Shape.bit(ch));
+
+            // update the current near data
+            near.set(4 * ii, rr != 0 ? ii - rank : -1);
+            near.set(4 * ii + 1, cc < rank - 1 ? ii + 1 : -1);
+            near.set(4 * ii + 2, rr < rank - 1 ? ii + rank : -1);
+            near.set(4 * ii + 3, cc > 0 ? ii - 1 : -1);
+        }
+    }
+
+    // construct the baseline board now
+    let board = Board(rank, traces, near, options);
+
+    // finally return the constructed solver now
+    return Solver(board);
+};
+
+//! @brief Converts a set of data into a total print-time.
+//! @param rank                 Width of data.
+//! @param options              Data to count.
+export let time = fn (rank: Number, options: List[Number]): Number {
+    // prepare the resulting print-time
+    mut total = 0;
+
+    // iterate over the values to be calculated
+    for (oo, ii in options) {
+        // ignore invalid shapes here
+        if (!Shape.single(oo)) continue;
+
+        // update our total as necessary
+        total += Shape.times.get(Shape.index(oo)) * (1 + (ii / rank).floor() + 1000 * (ii % rank));
+    }
+
+    // and return the result
+    return total;
+};
+
+export let repair = fn (solver: Solver): List[Number] {
+    // get the options since we need a copy of it
+    let rank = solver.board.rank;
+    let options = solver.board.options;
+
+    // prepare a selection of keys to be used
+    let keys = options.map(fn (_, ii): Number => ii);
+
+    // propagation attempt where we do not record the results
+    if (!solver.propagate(keys.slice())) panic "No shape fits circuit!";
+
+    // get the potentially forced values
+    let forced = options.slice();
+
+    // and the potentially fixed values
+    let fixed = keys.filter(fn (kk) => Shape.single(options.get(kk)));
+
+    // prepare some failure text
+    let failure = "Traces cannot form a single loop";
+
+    // ensure that every fixed value can be chained
+    if (!solver.looped(fixed)) panic failure;
+
+    // and do a final search/replace for our looped tiles
+    if (!solver.search(keys.filter(fn (kk) => options.get(kk)))) panic failure;
+
+    // finally return the final times to be calculated
+    return [time(rank, forced), time(rank, options)];
+};

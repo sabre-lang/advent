@@ -1,0 +1,20 @@
+///
+/// @title --- Day 9: Peaceful Parlor ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/9
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// parse the main circuit board in question
+let solver = Utils.parse("data/medium.txt");
+
+// repair the board from our given solver
+let result = Utils.repair(solver);
+
+// and show the resulting solutions now
+Debug.println("Solution 1: {0}".fmt(result.get(0)));
+Debug.println("Solution 2: {0}".fmt(result.get(1)));

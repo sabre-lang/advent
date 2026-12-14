@@ -1,0 +1,18 @@
+// Sabre Modules
+import "sabre:test" as Test;
+import "sabre:assert" as Assert;
+
+// Crate Modules
+import "../library/utils.sabre" as main;
+
+// - TEST MOCKS - //
+
+export namespace Mock {
+    export let small = main.parse("data/small.txt");
+    export let medium = main.parse("data/medium.txt");
+};
+
+// - TEST CASES - //
+
+Test.case("small.time()", fn => Assert.equals(Mock.small.time(), 50104));
+Test.case("medium.time()", fn => Assert.equals(Mock.medium.time(), 1853455));

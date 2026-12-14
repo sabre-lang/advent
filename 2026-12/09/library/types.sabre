@@ -1,0 +1,290 @@
+// - TYPEDEFS - //
+
+export type Shape = Number;
+export namespace Shape {
+    // - PROPERTIES - //
+
+    //! @brief Available character shapes.
+    export let chars = "|-F7LJ";
+
+    //! @brief Available times for a character.
+    export let times = [2, 3, 5, 7, 11, 13];
+
+    //! @brief Directions for each link where:
+    //! 0 = up, 1 = right, 2 = down, 3 = left
+    export let links = [0b0101, 0b1010, 0b0110, 0b1100, 0b0011, 0b1001];
+
+    //! @brief Denotes a damaged trace to be fixed.
+    export let unknown = 0b111111;
+
+    // !brief Available directions for each link.
+    export let directions = [0, 1, 2, 3];
+
+    //! @brief Contains bitsets for shapes that connect in a given direction.
+    export let lookup = directions.map(fn (digit: Number): Number {
+        // prepare the output bitset to be determined
+        mut bitset = 0;
+
+        // iterate over the available links
+        for (link, ii in links) {
+            if (link & (1 << digit)) bitset |= (1 << ii);
+        }
+
+        // return the resulting lookup now
+        return bitset;
+    });
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Helper for resolving character bits.
+    //! @param char                 Value to resolve.
+    export let bit = fn (char: String): Number {
+        if (char == ".") return unknown;
+        else if (char == "#") return 0;
+        else return 1 << chars.first_index_of(char);
+    };
+
+    //! @brief Helper for resolving character indices.
+    //! @param data                 Value to resolve.
+    export let index = fn (data: Number): Shape {
+        match (data) {
+            1 << 0: return 0,
+            1 << 1: return 1,
+            1 << 2: return 2,
+            1 << 3: return 3,
+            1 << 4: return 4,
+            1 << 5: return 5,
+        }
+
+        // anything that fails should cause an error
+        panic "Unknown shape data: {0}".fmt(data);
+    };
+
+    //! @brief Denotes a single shape detail.
+    //! @brief shape                Shape to check.
+    export let single = fn (shape: Number): Boolean => shape != 0 && (shape & (shape - 1)) == 0;
+};
+
+//! @brief Circuit Board Structure.
+export class Board(a_rank: Number, a_traces: Number, a_near: List[Number], a_options: List[Number]) {
+    // - PROPERTIES - //
+
+    public let rank = a_rank;
+    public let traces = a_traces;
+    public let near = a_near;
+    public let options = a_options;
+};
+
+//! @brief Encapsulates Solving Board Conditions.
+export class Solver(a_board: Board) {
+    // - PROPERTIES - //
+
+    public let board = a_board;
+
+    private let m_traces = a_board.traces;
+    private let m_near = a_board.near;
+    private let m_options = a_board.options;
+
+    private let m_size = List.filled(a_board.rank ** 2, 0);
+    private let m_other = List.filled(a_board.rank ** 2, 0);
+    private let m_queued = List.filled(a_board.rank ** 2, 0);
+    private let m_chained = List.filled(a_board.rank ** 2, 0);
+
+    private mut m_logging = False;
+    private let m_trail = List.empty[Number]();
+    private let m_arrays = [Self.m_options, Self.m_chained, Self.m_other, Self.m_size];
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Helper for checking that all tiles are chained.
+    //! @brief tiles                Tiles to confirm.
+    public let looped = fn (tiles: List[Number]): Boolean {
+        for (tile in tiles) {
+            if (!Self.chain(tile)) return False;
+        }
+
+        // should be a suitable success now
+        return True;
+    };
+
+    //! @brief Attempts looping a singular tile.
+    //! @brief tile                 Tile to chain.
+    public let chain = fn (tile: Number): Boolean {
+        // ignore if already in the chain
+        if (Self.m_chained.get(tile)) return True;
+
+        // update our loop segments
+        Self.m_edit(1, tile, 1);
+        Self.m_edit(2, tile, tile);
+        Self.m_edit(3, tile, 1);
+
+        // prepare the bitset of links that we are expecting
+        let links = Shape.links.get(Shape.index(Self.m_options.get(tile)));
+
+        // iterate over the available directions now
+        for (dd in Shape.directions) {
+            let jj = Self.m_near.get(4 * tile + dd); // tile nearby current
+            if (!(links & (1 << dd)) || !Self.m_chained.get(jj)) continue;
+
+            // tile and other are both chain ends, so lets attempt joining them
+            let aa = Self.m_other.get(tile);
+            let bb = Self.m_other.get(jj);
+            let len = Self.m_size.get(tile) + Self.m_size.get(jj);
+
+            // check if a failure condition occured
+            if (aa == jj) {
+                if (Self.m_size.get(tile) < Self.m_traces) return False;
+                continue;
+            }
+
+            // update our current chain details now
+            Self.m_edit(2, aa, bb);
+            Self.m_edit(2, bb, aa);
+            Self.m_edit(3, aa, len);
+            Self.m_edit(3, bb, len);
+        }
+
+        // declare as a success
+        return True;
+    };
+
+    //! @brief Fills in all the tiles that open to form a loop.
+    //! @param open                     Currently open traces.
+    public let search = fn (mut open: List[Number]): Boolean {
+        // declare as logging now
+        Self.m_logging = True;
+
+        // filter out all the non-open tiles now
+        for (ii in Iterator.range(open.size() -1, -1)) {
+            let value = Self.m_options.get(open.get(ii));
+            if (Shape.single(value)) open.drop(ii);
+        }
+
+        // success if there are no open traces left
+        if (open.empty()) return True;
+
+        // guess on the tile with the fewest shapes left
+        mut fewest = 7;
+        mut pick = open.front();
+        for (kk in open) {
+            // break when fewest is a suitable value
+            if (fewest < 3) break;
+
+            // otherwise we want to determine our counts
+            mut count = 0;
+            mut rest = Self.m_options.get(kk);
+            loop (rest) {
+                count += 1;
+                rest &= rest -1;
+            }
+
+            // update our selections when required
+            if (count < fewest) {
+                pick = kk;
+                fewest = count;
+            }
+        }
+
+        // get our choices available and attempt propagating loops
+        let choices = Self.m_options.get(pick);
+        for (ss in Iterator.range(Shape.chars.size())) {
+            // ignore if the shape is not found in choices
+            if (!(choices & (1 << ss))) continue;
+
+            // prepare our search propagation lists
+            let fixed = [pick];
+            let queue = [pick];
+            let mark = Self.m_trail.size();
+            Self.m_edit(0, pick, 1 << ss);
+
+            // enqueue the suitable directions
+            for (dd in Shape.directions) {
+                let jj = Self.m_near.get(4 * pick + dd);
+                if (jj != -1) queue.push_back(jj);
+            }
+
+            // attempt propagating until a success
+            if (Self.propagate(queue, fixed))
+                if (Self.looped(fixed))
+                    if (Self.search(open)) return True;
+
+            // undo this attempt from the traced ones
+            Self.m_undo(mark);
+        }
+
+        // otherwise we failed to fulfill our traces
+        return False;
+    };
+
+    //! @brief Trims options until every tile agrees with its neighbours.
+    //! @param queue                    Queue of tiles to trim.
+    //! @param fixed                    Any fixed tiles go here.
+    public let propagate = fn (queue: List[Number], fixed: List[Number] = []): Boolean {
+        // fill our incoming queue to be used
+        for (kk in queue) Self.m_queued.set(kk, 1);
+
+        // iterate whilst we still have a queue
+        loop (queue.size()) {
+            // get the current queue value and update
+            let ii = queue.pop_back();
+            Self.m_queued.set(ii, 0);
+
+            // prepare the keeper state
+            mut keep = Self.m_options.get(ii);
+
+            // iterate over each of the potential directions
+            for (dd in Shape.directions) {
+                let jj = Self.m_near.get(4 * ii + dd);
+                let there = jj == -1 ? 0 : Self.m_options.get(jj);
+                let back = Shape.lookup.get((dd + 2) % 4);
+                if ((there & back) == 0) keep &= ~Shape.lookup.get(dd);
+                else if ((there & ~back) == 0) keep &= Shape.lookup.get(dd);
+            }
+
+            // if same as original value, then ignore propagating
+            if (keep == Self.m_options.get(ii)) continue;
+
+            // fail when our value was cleared
+            if (keep == 0) {
+                for (jj in queue) Self.m_queued.set(jj, 0);
+                return False; // should declare a failure
+            }
+
+            // update our current records of changes
+            Self.m_edit(0, ii, keep);
+
+            // update the fixed values if we have got a final value
+            if (Shape.single(keep)) fixed.push_back(ii);
+
+            // update our queuing again now
+            for (dd in Shape.directions) {
+                let jj = Self.m_near.get(4 * ii + dd);
+                if (jj != -1 && Self.m_options.get(jj) && !Self.m_queued.get(jj)) {
+                    queue.push_back(jj);
+                    Self.m_queued.set(jj, 1);
+                }
+            }
+        }
+
+        // safely able to propogate tiles
+        return True;
+    };
+
+    // - PRIVATE METHODS - //
+
+    //! @brief Helper for editing array values.
+    private let m_edit = fn (aa: Number, ii: Number, vv: Number) {
+        if (Self.m_logging) Self.m_trail.push_back(aa, ii, Self.m_arrays.get(aa).get(ii));
+        Self.m_arrays.get(aa).set(ii, vv); // update the required value now from our arrays
+    };
+
+    //! @brief Helper undoing an array value edit.
+    private let m_undo = fn (mark: Number) {
+        loop (Self.m_trail.size() > mark) {
+            let old = Self.m_trail.pop_back();
+            let ii = Self.m_trail.pop_back();
+            let aa = Self.m_trail.pop_back();
+            Self.m_arrays.get(aa).set(ii, old);
+        }
+    };
+};
