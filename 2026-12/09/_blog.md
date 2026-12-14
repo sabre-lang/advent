@@ -1,4 +1,4 @@
-# 2026-12-09: ???
+# 2026-12-09: Peaceful Parlor
 
 Todo...
 
@@ -20,11 +20,13 @@ Here are the statistics for my desktop and laptop to run both solutions sequenti
 
 $ hyperfine "sabre run --cwd 2026-12/09"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/09
+>   Time (mean ± σ):       8.5 ms ±   0.3 ms    [User: 5.4 ms, System: 4.5 ms]
+>   Range (min … max):     7.9 ms …   9.5 ms    318 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/09
 
-> Peak RAM: ??? KB
+> Peak RAM: 13072 KB
 ```
 
 > **Note:** Typical usage is around 1.6ms startup on my desktop above.

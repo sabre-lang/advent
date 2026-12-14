@@ -20,11 +20,13 @@ Here are the statistics for my desktop and laptop to run both solutions sequenti
 
 $ hyperfine "sabre run --cwd 2026-12/08"
 
-> ???
+> Benchmark 1: sabre run --cwd 2026-12/08
+>   Time (mean ± σ):       5.6 ms ±   0.4 ms    [User: 2.6 ms, System: 4.4 ms]
+>   Range (min … max):     5.1 ms …   9.7 ms    414 runs
 
 $ /usr/bin/time -f "Peak RAM: %M KB" sabre run --cwd 2026-12/08
 
-> Peak RAM: ??? KB
+> Peak RAM: 12020 KB
 ```
 
 > **Note:** Typical usage is around 1.6ms startup on my desktop above.
