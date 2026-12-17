@@ -1,0 +1,165 @@
+// - TYPEDEFS - //
+
+//! @brief Describes Room Walls.
+export type Wall = Number;
+export namespace Wall {
+    // - PROPERTIES - //
+
+    export let north = 0;
+    export let east = 1;
+    export let south = 2;
+    export let west = 3;
+
+    //! @brief Get a reference to all values.
+    export let all = [north, east, south, west];
+
+    //! @brief Gets the opposite identifier for a wall.
+    export let opposite = [2, 3, 0, 1];
+
+    //! @brief Helper directions structure.
+    export let directions = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+
+    //! @brief Constructs an empty set of distances.
+    export let distances = fn: List[Number] => List.filled(all.size() ** 2, Infinity);
+
+    let m_up = [0, 0];
+    let m_right = [0, 0];
+    let m_down = [0, 0];
+    let m_left = [0, 0];
+
+    //! @brief Cached set of coordinates.
+    let m_doors = [m_up, m_right, m_down, m_left];
+
+    //! @brief Handles encoding walls to larger distances arrays.
+    export let encode = fn (aa: Wall, bb: Wall): Number => aa * all.size() + bb;
+
+    //! @brief Prepares a memory efficient set of doors/boundaries.
+    export let doors = fn (rank: Number, half?: Number): List[List[Number]] {
+        // ensure we have the correct mid-point
+        let mid = half ?? (rank >> 1);
+
+        // update all the current values
+        m_up.set(1, mid);
+        m_right.set(0, mid);
+        m_right.set(1, rank - 1);
+        m_down.set(0, rank - 1);
+        m_down.set(1, mid);
+        m_left.set(0, mid);
+
+        // return the resulting coordinates
+        return m_doors;
+    };
+};
+
+//! @brief Structure for Rooms.
+export class Room(a_key: String, a_recursive: List[String], a_mundane: List[String]) {
+    public let key = a_key;
+    public let mundane = a_mundane;
+    public let recursive = a_recursive;
+};
+
+//! @brief Room Container.
+export class Schematic(a_rooms) {
+    public let rooms = a_rooms;
+};
+
+//! @brief Minimum Binary Heap.
+export class Heap(a_size: Number) {
+    // - PROPERTIES - //
+
+    //! @brief Current size reference.
+    public mut size = 0;
+
+    //! @brief The costs for the heap.
+    public let costs = List.filled(a_size, 0);
+
+    //! @brief The states for the heap.
+    public let states = List.filled(a_size, 0);
+
+    //! @brief Output pair to reduce memory usage.
+    private let m_pair = [0, 0];
+
+    // - PUBLIC METHODS - //
+
+    //! @brief Handles pushing a cost/state for our heap.
+    public let push = fn (cost: Number, state: Number) {
+        // start with the current size
+        mut ii = Self.size;
+
+        // attempt iterating to find next item
+        loop (ii > 0) {
+            let parent = (ii - 1) >> 1;
+            let incoming = Self.costs.get(parent);
+            if (incoming <= cost) break;
+
+            // update the current heap values
+            Self.costs.set(ii, incoming);
+            Self.states.set(ii, Self.states.get(parent));
+
+            // ensure our index is updated
+            ii = parent;
+        }
+
+        // set the given pairing
+        Self.costs.set(ii, cost);
+        Self.states.set(ii, state);
+
+        // update the current heap size
+        Self.size += 1;
+    };
+
+    //! @brief Handles popping a cost/state from our heap.
+    public let pop = fn: List[Number] {
+        // get the current minimum cost
+        mut new_size = (Self.size -= 1);
+        mut min_cost = Self.costs.front();
+        mut min_state = Self.states.front();
+
+        // iterate until we safely pop these values
+        if (new_size > 0) {
+            // prepare the previous cost/state values
+            let last_cost = Self.costs.get(new_size);
+            let last_state = Self.states.get(new_size);
+
+            // prepare some iterative values
+            mut ii = 0;
+            let half = new_size >> 1;
+
+            // iterate until the midpoint
+            loop (ii < half) {
+                // get the current child and next details
+                mut child = (ii << 1) + 1;
+                let right = child + 1;
+                mut child_cost = Self.costs.get(child);
+                let right_cost = Self.costs.get(right);
+
+                // bump our child if necessary
+                if (right < new_size && right_cost < child_cost) {
+                    child = right;
+                    child_cost = right_cost;
+                }
+
+                // found a suitable position here
+                if (last_cost <= child_cost) break;
+
+                // move these costs now
+                Self.costs.set(ii, child_cost);
+                Self.states.set(ii, Self.states.get(child));
+
+                // ensure we also bump out iterator
+                ii = child;
+            }
+
+            // move these final costs
+            Self.costs.set(ii, last_cost);
+            Self.states.set(ii, last_state);
+        }
+
+        // update the pair and return
+        Self.m_pair.set(0, min_cost);
+        Self.m_pair.set(1, min_state);
+
+        // return the pairing that we formed
+        return Self.m_pair;
+    };
+};

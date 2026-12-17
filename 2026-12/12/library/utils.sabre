@@ -1,0 +1,257 @@
+// Sabre Modules
+import "sabre:fs" as FS;
+import "sabre:json" as JSON;
+
+// Crate Modules
+import "types.sabre" as { Wall, Room, Schematic, Heap };
+
+// - HELPER METHODS - //
+
+//! @brief Handles parsing rooms from an input.
+//! @param input                Input file.
+export let parse = fn (input: String): Schematic {
+    // prepare a prefix for room identifiers
+    let prefix = "Room \"".size();
+
+    // get the baseline input as blocks
+    let blocks = FS.read_text(input).split("\n\n\n");
+
+    // prepare a set of identifiers for our rooms
+    let rooms: Record[Room] = {} as Any;
+
+    // attempt parsing each of the blocks as rooms
+    for (block in blocks) {
+        // get all the parts for a room
+        let parts = block.split("\n\n");
+
+        // get the identifier for a room now
+        let key: Any = parts.get(0).at(prefix);
+
+        // prepare the raw recursive and mundane maps
+        let rr = parts.get(1).split("\n");
+        let mm = parts.get(2).split("\n");
+
+        // bind the room with the parsed details now
+        Object.set(rooms, key, Room(key, rr, mm));
+    }
+
+    // return the resulting parsed rooms
+    return Schematic(rooms);
+};
+
+//! @brief Handles mundane expansion for a room.
+//! @param room                             Room to expand.
+export let mundane = fn (room: Room, _: Any): List[Number] {
+    // prepare the computed table distances
+    let table = Wall.distances();
+
+    // determine the midpoint of values
+    let grid = room.mundane;
+    let rank = grid.size();
+
+    // prepare some door coordinates based on our walls
+    let doors = Wall.doors(rank);
+
+    // prepare our distances and queue to be used
+    let queue = List.filled(rank ** 2, 0);
+    let distances = List.filled(rank ** 2, 0);
+
+    // iterate over each of our directions now
+    for (door, ii in doors) {
+        // get the current coordinates now
+        let dy = door.get(0);
+        let dx = door.get(1);
+
+        // stop if we currently have a wall
+        if (grid.get(dy).at(dx) == "#") continue;
+
+        // re-fill our distances to be empty
+        for (_, nn in distances) distances.set(nn, -1);
+
+        // prepare a head/tail set of iterative values
+        mut head = 0;
+        mut tail = 1;
+
+        // prepare some starting details now
+        distances.set(queue.set(0, dy * rank + dx), 0);
+
+        // attempt iterating whilst we have some queued values
+        loop (head < tail) {
+            // determine our position now
+            let index = queue.get(head);
+            let sx = index % rank;
+            let sy = (index / rank) | 0;
+            let dd = distances.get(index);
+
+            // now we want to find all the following paths
+            for (direction in Wall.directions) {
+                // resolve the current next coordinates
+                let ny = sy + direction.get(0);
+                let nx = sx + direction.get(1);
+                let next = ny * rank + nx;
+
+                // ensure that our bounds are correct, not a wall and not already assigned
+                if (nx < 0 || nx >= rank || ny < 0 || ny >= rank) continue;
+                if (grid.get(ny).at(nx) == "#" || distances.get(next) != -1) continue;
+
+                // we can safely update our distances, queue and tail
+                distances.set(next, dd + 1);
+                queue.set(tail, next);
+
+                // bump the current tail index
+                tail += 1;
+            }
+
+            // bump the current head index
+            head += 1;
+        }
+
+        // finally fill our table with the results
+        for (other, jj in doors) {
+            let oy = other.get(0);
+            let ox = other.get(1);
+            let dd = distances.get(oy * rank + ox);
+            if (dd != -1) table.set(ii * 4 + jj, dd);
+        }
+    }
+
+    // return the resulting door distances now
+    return table;
+};
+
+//! @brief Handles recursive expansion for a room.
+//! @param room                             Room to expand.
+//! @param previous                         Previous distances.
+export let recursive = fn (room: Room, previous: Any): List[Number] {
+    // prepare the computed table distances
+    let table = Wall.distances();
+
+    // determine the midpoint of values
+    let grid = room.recursive;
+    let template = grid.join("");
+    let size = grid.size();
+    let half = size >> 1;
+    let bounds = (size ** 2) * 4;
+
+    // prepare our distances and min-heap to be used
+    let heap = Heap(bounds * 4);
+    let distances = List.filled(bounds, 0);
+
+    // iterate over each of the available boundaries
+    for (door, start_dir in Wall.doors(size, half)) {
+        // determine our starting position
+        let sy = door.get(0);
+        let sx = door.get(1);
+
+        // determine the offset, cell and state
+        let offset = start_dir * 4;
+        let start_cell = sy * size + sx;
+        let start_state = (start_cell << 2) | start_dir;
+
+        // re-fill our distances to be used
+        for (_, nn in distances) distances.set(nn, Infinity);
+
+        // prepare our initial heap value and distance
+        distances.set(start_state, 0);
+        heap.push(0, start_state);
+
+        // continue iterating until we no longer have a heap
+        loop (heap.size > 0) {
+            // get the top of the heap now
+            let top = heap.pop();
+            let dd = top.get(0);
+            let state = top.get(1);
+
+            // ignore if our cost is greater than given
+            if (dd > distances.get(state)) continue;
+
+            // determine some details about our pair
+            let cell = state >> 2;
+            let in_dir = state & 3;
+            let tx = cell % size;
+            let ty = (cell / size) | 0;
+
+            // get the previous children that we want to use
+            let children = Object.get[List[Number]](previous, template.at(cell) as Any);
+
+            // now we iterate over the out directions
+            for (direction, out_dir in Wall.directions) {
+                let traverse_cost = children.get(in_dir * 4 + out_dir);
+                if (traverse_cost.is_inf()) continue; // ignore infinite
+
+                // determine our next positioning to use
+                let ny = ty + direction.get(0);
+                let nx = tx + direction.get(1);
+
+                // prepare the incoming cost
+                let incoming = dd + traverse_cost;
+
+                // check if we exited the outer boundary of this room
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size) {
+                    let index = offset + out_dir;
+                    if (ny == -1 && nx == half && out_dir == 0) {
+                        if (incoming < table.get(index)) table.set(index, incoming);
+                    } else if (ny == half && nx == size && out_dir == 1) {
+                        if (incoming < table.get(index)) table.set(index, incoming);
+                    } else if (ny == size && nx == half && out_dir == 2) {
+                        if (incoming < table.get(index)) table.set(index, incoming);
+                    } else if (ny == half && nx == -1 && out_dir == 3) {
+                        if (incoming < table.get(index)) table.set(index, incoming);
+                    }
+
+                    // stop handing since exited
+                    continue;
+                }
+
+                // since not exiting, we want to step one tile across threshold
+                let next_cell = ny * size + nx;
+                let next_dir = Wall.opposite.get(out_dir);
+                let next_state = (next_cell << 2) | next_dir;
+
+                // calculate the next cost
+                let next_cost = incoming + 1;
+
+                // only push if it is suitably valid
+                if (next_cost < distances.get(next_state)) {
+                    distances.set(next_state, next_cost);
+                    heap.push(next_cost, next_state);
+                }
+            }
+        }
+    }
+
+    // return the resulting door distances now
+    return table;
+};
+
+//! @brief Helper for deploying room expansions.
+//! @param rooms                            Rooms to deploy.
+//! @param apply                            Application function.
+//! @param inner                            Current inner doors.
+export let deploy = fn (rooms, apply: Function, inner = {}): Any {
+    // prepare the new outer set of doors
+    let outer = {} as Any;
+
+    // iterate over the available set of rooms
+    for (key in Object.keys(rooms)) {
+        let room = Object.get(rooms, key);
+        Object.set(outer, key, apply(room, inner));
+    }
+
+    // return the resulting value
+    return outer;
+};
+
+//! @brief Gets the fewest steps required to fulfill out schematic.
+//! @param schematic                        Available rooms.
+//! @param expansions                       Total expansions.
+export let fewest = fn (schematic: Schematic, expansions: Number): Number {
+    // prepare a map of our baseline map of the mundane rooms
+    mut doors = deploy(schematic.rooms, mundane);
+
+    // then we want to apply the recursive maps to our doors
+    for (_ in Iterator.range(expansions + 1)) doors = deploy(schematic.rooms, recursive, doors);
+
+    // finally we determine where our suitable value is
+    return Object.get(doors, "T").get(Wall.encode(Wall.west, Wall.east));
+};

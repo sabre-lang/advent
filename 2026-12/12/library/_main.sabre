@@ -1,1 +1,20 @@
-Todo("Not yet completed!");
+///
+/// @title --- Day 12: Unfathomable Workshop ---
+/// @author Reuben Roessler (rroessler)
+/// @link https://adventofcode.com/2026/day/12
+///
+
+// Crate Modules
+import "utils.sabre" as Utils;
+
+// - SOLUTIONS - //
+
+// prepare a constant for our recursive expansions
+let expansions: Number = 8;
+
+// parse the rooms that we have been given
+let schematic = Utils.parse("data/input.txt");
+let steps = Utils.fewest(schematic, expansions);
+
+// and show the final solution for this year
+Debug.println("Solution 1: {0}".fmt(steps));
